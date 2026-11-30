@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+
+/* EXPORTSENTRY AI — light enterprise system: white and mint canvas, deep forest, emerald, champagne gold. */
+@theme {
+  --font-sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --color-obsidian: #f2faf5;
+  --color-panel: #ffffff;
+  --color-panel-2: #f8fcf9;
+  --color-forest: #0a3a2a;
+  --color-forest-deep: #f3fbf6;
+  --color-line: #dcebe2;
+  --color-line-2: #c2dbcc;
+  --color-cream: #0a3224;
+  --color-ink: #17392c;
+  --color-muted: #5b7064;
+  --color-faint: #84968c;
+  --color-emerald: #0f9e70;
+  --color-emerald-deep: #0a7a55;
+  --color-emerald-soft: #e6f7ef;
+  --color-gold: #a98545;
+  --color-gold-soft: #fbf4e6;
+  --color-danger: #b8453b;
+  --color-warn: #9a7219;
+
+  --radius-xs: 8px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 22px;
+
+  --shadow-card: 0 1px 2px rgb(10 58 42 / 0.04), 0 18px 40px -32px rgb(10 58 42 / 0.28);
+  --shadow-lift: 0 24px 60px -36px rgb(10 58 42 / 0.35);
+  --shadow-emerald: 0 18px 45px -26px rgb(15 158 112 / 0.45);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-marquee: marquee 46s linear infinite;
+  --animate-shimmer: shimmer 1.7s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -9px, 0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  *, *::before, *::after { border-color: var(--color-line); corner-shape: squircle; }
+  html { background: var(--color-obsidian); color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-obsidian);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-emerald); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--color-emerald); color: #fff; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #eef7f1; }
+  ::-webkit-scrollbar-thumb { background: #c6dccd; border-radius: 20px; border: 2px solid #eef7f1; }
+  ::-webkit-scrollbar-thumb:hover { background: #a9c9b4; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@utility serif { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.015em; }
+@utility display { font-family: var(--font-sans); font-weight: 500; line-height: 0.98; letter-spacing: -0.045em; }
+@utility caps { font-size: 0.6875rem; font-weight: 600; line-height: 1.2; letter-spacing: 0.12em; text-transform: uppercase; }
+@utility glass { background: rgb(255 255 255 / 0.86); backdrop-filter: blur(16px); border: 1px solid var(--color-line); }
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(10 58 42 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(10 58 42 / 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+@utility mask-fade { mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+@utility skeleton {
+  background: linear-gradient(90deg, #eef7f1 0%, #f9fdfb 50%, #eef7f1 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+.perspective { perspective: 1200px; perspective-origin: 50% 50%; }
+.preserve-3d { transform-style: preserve-3d; }
+
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; color: #111 !important; }
+  .no-print { display: none !important; }
+  .print-paper { background: #fff !important; color: #111 !important; box-shadow: none !important; border: none !important; padding: 0 !important; max-width: none !important; }
+  .print-paper * { color: #111 !important; border-color: #d8d8d8 !important; }
+  .print-paper .print-muted { color: #555 !important; }
+}

@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# builds and caches
+dist/
+.wrangler/
+.vite/
+*.tsbuildinfo
+.cache/
+coverage/
+
+# secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Python (future service)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# local artefacts
+*.log
+.preview-*.png
+.DS_Store
+Thumbs.db
+
+# Freebuff project marker
+.freebuff/
