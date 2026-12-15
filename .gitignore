@@ -36,3 +36,9 @@ Thumbs.db
 
 # Freebuff project marker
 .freebuff/
+
+# vercel
+.vercel/
+
+.vercel
+.env*
