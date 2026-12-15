@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { cors } from 'hono/cors'
 
 import {
   ACTIVITY,
@@ -30,6 +31,13 @@ import { buildReportPdf } from './pdf'
 */
 
 const app = new Hono()
+
+/*
+  The SPA and the API are served from the same origin in production, but the
+  demo is often opened from another origin in development (or a split
+  frontend/backend deploy). Allow cross-origin reads of the read-only demo API.
+*/
+app.use('/api/*', cors({ origin: '*', maxAge: 86400 }))
 
 const jsonError = (message: string, status = 400) => Response.json({ error: message }, { status })
 
@@ -72,13 +80,25 @@ app.get('/api/shipments/:id', (c) => {
 })
 
 app.post('/api/shipments/:id/validate', async (c) => {
+  /*
+    An empty body means "re-run the demo documents"; a body that exists but is
+    not valid JSON is a client error and must not silently produce a different
+    analysis than the caller asked for.
+  */
+  const raw = await c.req.text().catch(() => '')
   let body: unknown = {}
-  try {
-    body = await c.req.json()
-  } catch {
-    body = {}
+  if (raw.trim().length > 0) {
+    try {
+      body = JSON.parse(raw)
+    } catch {
+      return jsonError('The request body must be valid JSON.')
+    }
   }
   const documents = (body as { documents?: unknown }).documents
+  const id = c.req.param('id')
+  if (id !== DEMO_SHIPMENT.id && id !== DEMO_SHIPMENT.reference) {
+    return jsonError('No shipment with that id exists in the demo build.', 404)
+  }
   if (documents !== undefined && (!Array.isArray(documents) || documents.length > 12)) {
     return jsonError('Send at most 12 documents for validation.')
   }

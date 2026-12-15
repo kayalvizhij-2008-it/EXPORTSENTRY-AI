@@ -17,6 +17,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 
+import { DecodeText } from '../components/DecodeText'
 import { StatusBadge } from '../components/Charts'
 import { Badge, Button, ButtonLink, Card, Field, Input, Modal, Select, useToast } from '../components/ui'
 import {
@@ -138,14 +139,14 @@ function RowMenu({ onEdit, onDelete, onOpen }: { onEdit: () => void; onDelete: (
         aria-label="Row actions"
         aria-expanded={open}
         aria-haspopup="menu"
-        className="grid size-7 place-items-center rounded-md border border-line bg-white text-muted transition hover:border-line-2 hover:text-forest"
+        className="grid size-7 place-items-center rounded-md border border-line bg-panel text-muted transition hover:border-line-2 hover:text-cream"
       >
         <ChevronDown className="size-3.5" />
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-control border border-line bg-white py-1 shadow-lift"
+          className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-control border border-line bg-panel py-1 shadow-lift"
         >
           <button
             role="menuitem"
@@ -173,7 +174,7 @@ function RowMenu({ onEdit, onDelete, onOpen }: { onEdit: () => void; onDelete: (
               setOpen(false)
               onDelete()
             }}
-            className="flex w-full items-center gap-2 border-t border-line px-3 py-1.5 text-left text-[11px] text-danger hover:bg-[#fdf4f2]"
+            className="flex w-full items-center gap-2 border-t border-line px-3 py-1.5 text-left text-[11px] text-danger hover:bg-blocked/10"
           >
             <Trash2 className="size-3.5" /> Delete
           </button>
@@ -330,7 +331,7 @@ function ShipmentForm({
             onChange={(event) => set('notes', event.target.value)}
             rows={3}
             aria-invalid={invalid('notes')}
-            className="w-full resize-none rounded-control border border-line bg-white px-3 py-2.5 text-[12.5px] text-ink placeholder:text-faint focus:border-emerald/50 focus:ring-2 focus:ring-emerald/10 focus:outline-none"
+            className="w-full resize-none rounded-control border border-line bg-panel px-3 py-2.5 text-[12.5px] text-ink placeholder:text-faint focus:border-emerald/50 focus:ring-2 focus:ring-emerald/10 focus:outline-none"
             placeholder="What should the next reviewer know?"
           />
           {errorFor('notes')}
@@ -461,9 +462,14 @@ export function ShipmentsPage() {
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="caps text-[8.5px] text-emerald-deep">Shipment registry</p>
-          <h1 className="mt-1.5 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] font-medium tracking-[-0.04em] text-forest">Every consignment, one register</h1>
-          <p className="mt-1 max-w-2xl text-[12.5px] text-muted">
+          <p className="caps flex items-center gap-2 text-[8.5px] text-emerald">
+            <span className="size-1 shrink-0 rounded-full bg-emerald shadow-[0_0_8px_var(--color-emerald)]" aria-hidden />
+            Shipment registry
+          </p>
+          <h1 className="display mt-2 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] text-cream">
+            <DecodeText text="Every consignment, one register" duration={950} speed={30} />
+          </h1>
+          <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-muted">
             Search, filter and maintain the demo portfolio. Edits are saved locally in this browser; the full document
             workspace exists for EXP-2026-0142.
           </p>
@@ -481,7 +487,7 @@ export function ShipmentsPage() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
           <Card key={stat.label} className="p-4">
-            <p className="text-[24px] leading-none font-medium tracking-[-0.05em] text-forest">{stat.value}</p>
+            <p className="text-[24px] leading-none font-medium tracking-[-0.05em] text-cream">{stat.value}</p>
             <p className="mt-1.5 text-[11px] font-medium text-ink">{stat.label}</p>
             <p className="text-[9.5px] text-faint">{stat.note}</p>
           </Card>
@@ -500,7 +506,7 @@ export function ShipmentsPage() {
               className="h-9 w-full rounded-control border border-line bg-panel-2 pr-8 pl-8 text-[12px] text-ink placeholder:text-faint focus:border-emerald/50 focus:ring-2 focus:ring-emerald/10 focus:outline-none"
             />
             {search && (
-              <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute top-1/2 right-2 -translate-y-1/2 text-faint hover:text-forest">
+              <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute top-1/2 right-2 -translate-y-1/2 text-faint hover:text-cream">
                 <X className="size-3.5" />
               </button>
             )}
@@ -538,7 +544,7 @@ export function ShipmentsPage() {
             <span className="mx-auto grid size-11 place-items-center rounded-full bg-panel-2 text-faint">
               <Search className="size-5" />
             </span>
-            <p className="mt-3 text-[14px] font-semibold text-forest">No shipments match these filters</p>
+            <p className="mt-3 text-[14px] font-semibold text-cream">No shipments match these filters</p>
             <p className="mt-1 text-[11.5px] text-muted">Try a different reference, status or destination.</p>
             <div className="mt-4 flex justify-center gap-2">
               <Button variant="outline" size="sm" onClick={clearFilters}>
@@ -554,9 +560,9 @@ export function ShipmentsPage() {
             <table className="w-full min-w-[840px] text-left">
               <thead>
                 <tr className="border-b border-line bg-panel-2/70">
-                  {['Shipment', 'Destination', 'Value', 'Readiness', 'Status', 'Owner', 'Updated', ''].map((head) => (
-                    <th key={head} className="px-4 py-2 text-[9px] font-semibold tracking-[0.08em] text-faint uppercase">
-                      {head}
+                  {['Shipment', 'Destination', 'Value', 'Readiness', 'Status', 'Owner', 'Updated', 'Action'].map((head) => (
+                    <th key={head} scope="col" className="px-4 py-2 text-[9px] font-semibold tracking-[0.08em] text-faint uppercase">
+                      {head === 'Action' ? <span className="sr-only">Action</span> : head}
                     </th>
                   ))}
                 </tr>
@@ -566,7 +572,7 @@ export function ShipmentsPage() {
                   <tr key={record.id} className="border-b border-line/70 last:border-0 hover:bg-panel-2/50">
                     <td className="px-4 py-2.5">
                       <button onClick={() => setDetail(record)} className="text-left">
-                        <p className="text-[11.5px] font-semibold text-forest hover:text-emerald-deep">{record.reference}</p>
+                        <p className="text-[11.5px] font-semibold text-cream hover:text-emerald-deep">{record.reference}</p>
                         <p className="text-[9.5px] text-faint">{record.product}</p>
                       </button>
                     </td>
@@ -623,7 +629,7 @@ export function ShipmentsPage() {
                 onClick={() => setPage(currentPage - 1)}
                 disabled={currentPage === 1}
                 aria-label="Previous page"
-                className="grid size-7 place-items-center rounded-md border border-line bg-white text-muted disabled:opacity-40"
+                className="grid size-7 place-items-center rounded-md border border-line bg-panel text-muted disabled:opacity-40"
               >
                 <ChevronLeft className="size-3.5" />
               </button>
@@ -632,7 +638,7 @@ export function ShipmentsPage() {
                   key={number}
                   onClick={() => setPage(number)}
                   aria-current={number === currentPage ? 'page' : undefined}
-                  className={`size-7 rounded-md text-[10.5px] font-medium ${number === currentPage ? 'bg-forest text-white' : 'border border-line bg-white text-muted hover:text-forest'}`}
+                  className={`size-7 rounded-md text-[10.5px] font-medium ${number === currentPage ? 'bg-forest text-white' : 'border border-line bg-panel text-muted hover:text-cream'}`}
                 >
                   {number}
                 </button>
@@ -641,7 +647,7 @@ export function ShipmentsPage() {
                 onClick={() => setPage(currentPage + 1)}
                 disabled={currentPage === totalPages}
                 aria-label="Next page"
-                className="grid size-7 place-items-center rounded-md border border-line bg-white text-muted disabled:opacity-40"
+                className="grid size-7 place-items-center rounded-md border border-line bg-panel text-muted disabled:opacity-40"
               >
                 <ChevronRight className="size-3.5" />
               </button>
@@ -698,7 +704,7 @@ export function ShipmentsPage() {
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt className="caps text-[7.5px] text-faint">{label}</dt>
-                  <dd className="mt-0.5 text-[11px] font-medium text-forest">{value}</dd>
+                  <dd className="mt-0.5 text-[11px] font-medium text-cream">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -710,7 +716,7 @@ export function ShipmentsPage() {
                 Open full analysis workspace <ArrowRight className="size-3.5" />
               </Button>
             ) : (
-              <div className="mt-4 flex items-start gap-2 rounded-lg border border-gold/25 bg-gold-soft px-3 py-2.5 text-[10px] leading-relaxed text-[#7a5c2c]">
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-gold/25 bg-gold-soft px-3 py-2.5 text-[10px] leading-relaxed text-gold">
                 <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                 <span>This record is summary-only in the demo build. Only EXP-2026-0142 ships with a complete document set.</span>
               </div>
@@ -734,10 +740,10 @@ export function ShipmentsPage() {
         description="This removes the row from the demo registry in this browser."
         width="max-w-md"
       >
-        <div className="flex items-start gap-3 rounded-control border border-danger/25 bg-[#fdf4f2] px-3 py-3">
+        <div className="flex items-start gap-3 rounded-control border border-danger/25 bg-blocked/10 px-3 py-3">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" />
-          <p className="text-[11px] leading-relaxed text-[#6b4a43]">
-            <span className="font-semibold text-forest">{pendingDelete?.reference}</span> will disappear from the registry
+          <p className="text-[11px] leading-relaxed text-muted">
+            <span className="font-semibold text-cream">{pendingDelete?.reference}</span> will disappear from the registry
             and dashboard table. The sample analysis and PDF for EXP-2026-0142 stay available, and Settings → Demo data
             can restore every record.
           </p>
@@ -746,13 +752,13 @@ export function ShipmentsPage() {
           <Button variant="outline" size="sm" onClick={() => setPendingDelete(null)}>
             Keep record
           </Button>
-          <Button size="sm" className="bg-danger text-white hover:bg-[#a33b32]" onClick={confirmDelete}>
+          <Button size="sm" className="bg-danger text-white hover:bg-blocked" onClick={confirmDelete}>
             <Trash2 className="size-3.5" /> Delete record
           </Button>
         </div>
       </Modal>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-white px-4 py-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-panel px-4 py-3">
         <p className="text-[10.5px] text-muted">
           Need the full picture? The shipment workspace compares documents and explains every finding.
         </p>

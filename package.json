@@ -5,7 +5,8 @@
   "description": "EXPORTSENTRY AI — export documentation, compliance and pre-shipment risk intelligence demo",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "node scripts/dev-local.mjs",
+    "dev:cloudflare": "vite --host 0.0.0.0",
     "build": "vite build && node scripts/postbuild.mjs",
     "build:vercel": "vite build --config vite.vercel.config.ts",
     "preview": "vite preview",

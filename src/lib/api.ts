@@ -18,6 +18,13 @@ type Overview = {
 
 export class ApiError extends Error {}
 
+/**
+ * Same-origin by default. Set VITE_API_BASE_URL to point the client at a
+ * separately hosted API (the demo API sends CORS headers for that case).
+ */
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/+$/, '')
+const apiUrl = (path: string) => `${API_BASE}${path}`
+
 async function parse<T>(res: Response): Promise<T> {
   const data = (await res.json().catch(() => ({}))) as { error?: string } & Record<string, unknown>
   if (!res.ok) throw new ApiError(typeof data.error === 'string' ? data.error : 'The request failed. Please retry.')
@@ -25,20 +32,20 @@ async function parse<T>(res: Response): Promise<T> {
 }
 
 export async function getOverview() {
-  return parse<Overview>(await fetch('/api/overview'))
+  return parse<Overview>(await fetch(apiUrl('/api/overview')))
 }
 
 export async function getShipments() {
-  return parse<{ shipments: ShipmentSummary[] }>(await fetch('/api/shipments'))
+  return parse<{ shipments: ShipmentSummary[] }>(await fetch(apiUrl('/api/shipments')))
 }
 
 export async function getAnalysis(id: string) {
-  return parse<Analysis>(await fetch(`/api/shipments/${encodeURIComponent(id)}`))
+  return parse<Analysis>(await fetch(apiUrl(`/api/shipments/${encodeURIComponent(id)}`)))
 }
 
 export async function validateShipment(documents: ShipmentDocument[]) {
   return parse<Analysis>(
-    await fetch('/api/shipments/SHP-2026-0142/validate', {
+    await fetch(apiUrl('/api/shipments/SHP-2026-0142/validate'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ documents }),
@@ -52,7 +59,7 @@ export async function extractDocument(type: DocType, filename: string, size: num
     simulated: boolean
     extraction: { engine: string; pages: number; fields: number; lowConfidence: number }
   }>(
-    await fetch('/api/documents/extract', {
+    await fetch(apiUrl('/api/documents/extract'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ type, filename, size }),
@@ -62,7 +69,7 @@ export async function extractDocument(type: DocType, filename: string, size: num
 
 export async function askAssistant(question: string) {
   return parse<AssistantAnswer>(
-    await fetch('/api/ask', {
+    await fetch(apiUrl('/api/ask'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ question }),
@@ -72,7 +79,7 @@ export async function askAssistant(question: string) {
 
 export async function suggestHs(description: string) {
   return parse<{ candidates: HsCandidate[]; verificationRequired: boolean; note: string }>(
-    await fetch('/api/hs-suggest', {
+    await fetch(apiUrl('/api/hs-suggest'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ description }),
@@ -82,7 +89,7 @@ export async function suggestHs(description: string) {
 
 /** Download the server-generated PDF and hand it to the browser. */
 export async function downloadReport() {
-  const res = await fetch('/api/report/SHP-2026-0142/pdf')
+  const res = await fetch(apiUrl('/api/report/SHP-2026-0142/pdf'))
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as { error?: string }
     throw new ApiError(data.error ?? 'The report could not be generated.')

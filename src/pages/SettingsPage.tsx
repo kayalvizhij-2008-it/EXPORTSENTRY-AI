@@ -1,6 +1,7 @@
 import { Check, CircleAlert, Database, Download, FileJson, RotateCcw, Settings2, ShieldCheck, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import { DecodeText } from '../components/DecodeText'
 import { Badge, Button, ButtonLink, Card, Field, Input, Modal, Select, Switch, useToast } from '../components/ui'
 import { DEFAULT_PREFERENCES, useDemoStore, type Preferences } from '../lib/demoStore'
 
@@ -69,9 +70,14 @@ export function SettingsPage() {
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="caps text-[8.5px] text-emerald-deep">Settings</p>
-          <h1 className="mt-1.5 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] font-medium tracking-[-0.04em] text-forest">Workspace configuration</h1>
-          <p className="mt-1 max-w-2xl text-[12.5px] text-muted">
+          <p className="caps flex items-center gap-2 text-[8.5px] text-emerald">
+            <span className="size-1 shrink-0 rounded-full bg-emerald shadow-[0_0_8px_var(--color-emerald)]" aria-hidden />
+            Settings
+          </p>
+          <h1 className="display mt-2 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] text-cream">
+            <DecodeText text="Workspace configuration" duration={950} speed={30} />
+          </h1>
+          <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-muted">
             Demo-only preferences for the reporting workspace. Saved changes persist in this browser through localStorage;
             nothing is sent to a server.
           </p>
@@ -86,7 +92,7 @@ export function SettingsPage() {
         </div>
       </div>
 
-      <div role="tablist" aria-label="Settings sections" className="mb-4 flex flex-wrap gap-1 rounded-control border border-line bg-white p-1">
+      <div role="tablist" aria-label="Settings sections" className="mb-4 flex flex-wrap gap-1 rounded-control border border-line bg-panel p-1">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -101,7 +107,7 @@ export function SettingsPage() {
               if (event.key === 'ArrowLeft') setTab(TABS[(index + TABS.length - 1) % TABS.length].id)
             }}
             className={`inline-flex items-center gap-2 rounded-[7px] px-3 py-2 text-[11.5px] font-medium transition ${
-              tab === item.id ? 'bg-forest text-white' : 'text-muted hover:bg-panel-2 hover:text-forest'
+              tab === item.id ? 'bg-forest text-white' : 'text-muted hover:bg-panel-2 hover:text-cream'
             }`}
           >
             <item.icon className="size-3.5" /> {item.label}
@@ -117,7 +123,7 @@ export function SettingsPage() {
           className="grid gap-4 xl:grid-cols-[1.35fr_0.65fr]"
         >
           <Card className="p-5">
-            <p className="text-[13px] font-semibold text-forest">Exporter profile</p>
+            <p className="text-[13px] font-semibold text-cream">Exporter profile</p>
             <p className="mt-0.5 text-[10.5px] text-muted">
               Used on the report header and the workspace sidebar. Field validation runs before saving.
             </p>
@@ -176,7 +182,7 @@ export function SettingsPage() {
             <Card className="p-5">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="size-4 text-emerald-deep" />
-                <p className="text-[12px] font-semibold text-forest">Demo mode</p>
+                <p className="text-[12px] font-semibold text-cream">Demo mode</p>
               </div>
               <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
                 No account, API key or database is required. Document extraction, classification and regulatory
@@ -192,7 +198,7 @@ export function SettingsPage() {
               </ul>
             </Card>
             <Card className="p-5">
-              <p className="text-[12px] font-semibold text-forest">Included in this build</p>
+              <p className="text-[12px] font-semibold text-cream">Included in this build</p>
               <dl className="mt-2 space-y-1.5 text-[10.5px]">
                 {[
                   ['Registry records', String(records.length)],
@@ -201,7 +207,7 @@ export function SettingsPage() {
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-start justify-between gap-3 border-b border-line/70 pb-1.5 last:border-0">
                     <dt className="text-muted">{label}</dt>
-                    <dd className="text-right font-medium text-forest">{value}</dd>
+                    <dd className="text-right font-medium text-cream">{value}</dd>
                   </div>
                 ))}
               </dl>
@@ -218,7 +224,7 @@ export function SettingsPage() {
           className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]"
         >
           <Card className="p-5">
-            <p className="text-[13px] font-semibold text-forest">Analysis defaults</p>
+            <p className="text-[13px] font-semibold text-cream">Analysis defaults</p>
             <p className="mt-0.5 text-[10.5px] text-muted">These toggles change the demo workflow behaviour, not the scoring rules.</p>
             <div className="mt-4 space-y-2">
               <Switch
@@ -259,12 +265,12 @@ export function SettingsPage() {
             </div>
           </Card>
           <Card className="p-5">
-            <p className="text-[12px] font-semibold text-forest">Scoring rules are fixed</p>
+            <p className="text-[12px] font-semibold text-cream">Scoring rules are fixed</p>
             <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted">
               The readiness score is a weighted penalty model defined in the shared engine: critical −34, high −22,
               medium −12, low −5 across documents, financial, compliance, classification and evidence.
             </p>
-            <p className="mt-2 rounded-lg border border-gold/20 bg-gold-soft px-2.5 py-2 text-[9.5px] leading-relaxed text-[#7a5c2c]">
+            <p className="mt-2 rounded-lg border border-gold/20 bg-gold-soft px-2.5 py-2 text-[9.5px] leading-relaxed text-gold">
               Preferences never change a finding, a score or the human-verification requirement.
             </p>
             <ButtonLink to="/app/risk" variant="outline" size="sm" className="mt-3 w-full">
@@ -277,7 +283,7 @@ export function SettingsPage() {
       {tab === 'data' && (
         <div role="tabpanel" id="settings-panel-data" aria-labelledby="settings-tab-data" className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
           <Card className="p-5">
-            <p className="text-[13px] font-semibold text-forest">Demo data controls</p>
+            <p className="text-[13px] font-semibold text-cream">Demo data controls</p>
             <p className="mt-0.5 text-[10.5px] text-muted">Everything in this workspace is synthetic and stored locally.</p>
             <dl className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
@@ -287,7 +293,7 @@ export function SettingsPage() {
               ].map(([label, value]) => (
                 <div key={label} className="rounded-control border border-line bg-panel-2 px-3 py-2.5">
                   <dt className="caps text-[7.5px] text-faint">{label}</dt>
-                  <dd className="mt-0.5 text-[15px] font-medium text-forest">{value}</dd>
+                  <dd className="mt-0.5 text-[15px] font-medium text-cream">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -311,11 +317,11 @@ export function SettingsPage() {
           <Card className="p-5">
             <div className="flex items-center gap-2">
               <Database className="size-4 text-emerald-deep" />
-              <p className="text-[12px] font-semibold text-forest">Storage status</p>
+              <p className="text-[12px] font-semibold text-cream">Storage status</p>
             </div>
             <div className="mt-3 flex items-center justify-between gap-3">
               <span className="text-[10.5px] text-muted">localStorage key</span>
-              <code className="rounded bg-panel-2 px-1.5 py-0.5 text-[9.5px] text-forest">exportsentry.demo.v2</code>
+              <code className="rounded bg-panel-2 px-1.5 py-0.5 text-[9.5px] text-cream">exportsentry.demo.v2</code>
             </div>
             <div className="mt-2 flex items-center justify-between gap-3">
               <span className="text-[10.5px] text-muted">Write access</span>
@@ -324,7 +330,7 @@ export function SettingsPage() {
               </Badge>
             </div>
             {!storageAvailable && (
-              <p className="mt-3 flex gap-2 rounded-lg border border-gold/25 bg-gold-soft px-2.5 py-2 text-[9.5px] leading-relaxed text-[#7a5c2c]">
+              <p className="mt-3 flex gap-2 rounded-lg border border-gold/25 bg-gold-soft px-2.5 py-2 text-[9.5px] leading-relaxed text-gold">
                 <CircleAlert className="mt-0.5 size-3 shrink-0" />
                 Your browser blocked local storage. Changes stay for this session only.
               </p>
@@ -346,9 +352,9 @@ export function SettingsPage() {
         description="This restores the seeded portfolio and default preferences."
         width="max-w-md"
       >
-        <div className="flex items-start gap-3 rounded-control border border-danger/20 bg-[#fdf4f2] px-3 py-3">
+        <div className="flex items-start gap-3 rounded-control border border-danger/20 bg-blocked/10 px-3 py-3">
           <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" />
-          <p className="text-[11px] leading-relaxed text-[#6b4a43]">
+          <p className="text-[11px] leading-relaxed text-muted">
             Shipments you added, edits, deleted rows, preferences and completed corrective actions will be lost from this
             browser. The demo analysis and PDF remain available.
           </p>
@@ -357,7 +363,7 @@ export function SettingsPage() {
           <Button variant="outline" size="sm" onClick={() => setResetOpen(false)}>
             Cancel
           </Button>
-          <Button size="sm" className="bg-danger text-white hover:bg-[#a33b32]" onClick={confirmReset}>
+          <Button size="sm" className="bg-danger text-white hover:bg-blocked" onClick={confirmReset}>
             <RotateCcw className="size-3.5" /> Reset demo data
           </Button>
         </div>

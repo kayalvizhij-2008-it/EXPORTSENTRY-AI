@@ -153,7 +153,7 @@ export function TradeGlobe({
 
       // Halo
       const halo = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius * 1.42)
-      halo.addColorStop(0, 'rgba(62,224,163,0.115)')
+      halo.addColorStop(0, 'rgba(43,245,208,0.115)')
       halo.addColorStop(0.55, 'rgba(24,120,90,0.06)')
       halo.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = halo
@@ -178,19 +178,19 @@ export function TradeGlobe({
 
       // Globe surface
       const sphere = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.4, radius * 0.1, cx, cy, radius)
-      sphere.addColorStop(0, 'rgba(18,44,34,0.92)')
-      sphere.addColorStop(0.7, 'rgba(8,22,17,0.92)')
-      sphere.addColorStop(1, 'rgba(4,10,8,0.98)')
+      sphere.addColorStop(0, 'rgba(9,36,42,0.95)')
+      sphere.addColorStop(0.7, 'rgba(6,22,28,0.95)')
+      sphere.addColorStop(1, 'rgba(3,8,12,0.99)')
       ctx.fillStyle = sphere
       ctx.beginPath()
       ctx.arc(cx, cy, radius, 0, Math.PI * 2)
       ctx.fill()
-      ctx.strokeStyle = 'rgba(62,224,163,0.18)'
+      ctx.strokeStyle = 'rgba(43,245,208,0.18)'
       ctx.lineWidth = 1
       ctx.stroke()
 
       // Longitude / latitude grid
-      ctx.strokeStyle = 'rgba(62,224,163,0.075)'
+      ctx.strokeStyle = 'rgba(43,245,208,0.075)'
       ctx.lineWidth = 0.7
       for (let lon = -180; lon < 180; lon += 30) {
         ctx.beginPath()
@@ -236,7 +236,7 @@ export function TradeGlobe({
         const x = cx + v.x * radius
         const y = cy - v.y * radius
         const depth = v.z
-        ctx.fillStyle = `rgba(${depth > 0.75 ? '126,240,196' : '62,224,163'},${0.1 + depth * 0.5})`
+        ctx.fillStyle = `rgba(${depth > 0.75 ? '170,255,235' : '43,245,208'},${0.1 + depth * 0.5})`
         ctx.beginPath()
         ctx.arc(x, y, 0.55 + depth * 1.1, 0, Math.PI * 2)
         ctx.fill()
@@ -249,8 +249,8 @@ export function TradeGlobe({
         if (!dest) return
         ctx.save()
         ctx.lineWidth = laneIndex === 0 ? 1.5 : 1
-        ctx.strokeStyle = laneIndex === 0 ? 'rgba(217,189,133,0.9)' : 'rgba(62,224,163,0.55)'
-        ctx.shadowColor = laneIndex === 0 ? 'rgba(217,189,133,0.6)' : 'rgba(62,224,163,0.45)'
+        ctx.strokeStyle = laneIndex === 0 ? 'rgba(217,189,133,0.9)' : 'rgba(43,245,208,0.55)'
+        ctx.shadowColor = laneIndex === 0 ? 'rgba(217,189,133,0.6)' : 'rgba(43,245,208,0.45)'
         ctx.shadowBlur = laneIndex === 0 ? 10 : 6
         ctx.setLineDash([3, 6])
         ctx.lineDashOffset = -t * (laneIndex % 2 === 0 ? 18 : 12)
@@ -314,7 +314,7 @@ export function TradeGlobe({
           ctx.fillText(label, x + offset, y + 3)
           if (isHub) {
             ctx.font = `500 ${Math.max(7.5, radius * 0.032)}px "Inter Tight", system-ui, sans-serif`
-            ctx.fillStyle = `rgba(62,224,163,${alpha * 0.75})`
+            ctx.fillStyle = `rgba(43,245,208,${alpha * 0.75})`
             ctx.fillText(`${index === 0 ? 'ORIGIN' : ''}`, x + offset, y + 14)
           }
         }
@@ -338,7 +338,7 @@ export function TradeGlobe({
       ctx.restore()
 
       // Bottom scanning arc
-      ctx.strokeStyle = 'rgba(62,224,163,0.35)'
+      ctx.strokeStyle = 'rgba(43,245,208,0.35)'
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.arc(cx, cy, radius * 1.02, Math.PI * 0.18 + Math.sin(t * 0.4) * 0.2, Math.PI * 0.42 + Math.sin(t * 0.4) * 0.2)

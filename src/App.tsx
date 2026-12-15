@@ -25,8 +25,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
 
 import { Donut, ReadinessRing, StatusBadge, TrendChart } from './components/Charts'
-import { TradeGlobe } from './components/TradeGlobe'
-import { Badge, Button, ButtonAnchor, ButtonLink, Card, Field, Logo, Meter, Reveal, SectionLabel, ToastProvider, useToast } from './components/ui'
+import { DecodeRow, DecodeText } from './components/DecodeText'
+import { CursorHalo } from './components/CursorHalo'
+import { ScreenFx } from './components/ScreenFx'
+import { ThemeToggle } from './components/ThemeToggle'
+import { Badge, Button, ButtonLink, Card, Field, GlitchText, Logo, Meter, ToastProvider, useToast } from './components/ui'
 import { GlobalSearch, NotificationBell } from './components/WorkspaceTools'
 import {
   COMPLIANCE,
@@ -50,10 +53,9 @@ import {
 import { downloadReport, extractDocument, suggestHs, validateShipment } from './lib/api'
 import { DemoStoreProvider, useDemoStore } from './lib/demoStore'
 import { HelpPage } from './pages/HelpPage'
+import { Landing } from './pages/Landing'
 import { SettingsPage } from './pages/SettingsPage'
 import { ShipmentsPage } from './pages/ShipmentsPage'
-
-const TEAM = ['Kayalvizhi J · Team Lead', 'Harini S', 'Yashaswini M', 'Aarthi L']
 
 const severityTone = (severity: Discrepancy['severity']) =>
   severity === 'critical' || severity === 'high' ? 'bad' : severity === 'medium' ? 'warn' : 'neutral'
@@ -61,455 +63,6 @@ const severityTone = (severity: Discrepancy['severity']) =>
 const complianceTone = (status: ComplianceItem['status']) =>
   status === 'satisfied' ? 'good' : status === 'evidence_needed' || status === 'action_required' ? 'warn' : 'gold'
 
-/* ------------------------------------------------------------------ */
-/* Landing                                                             */
-/* ------------------------------------------------------------------ */
-
-function Landing() {
-  return (
-    <div className="min-h-svh bg-obsidian">
-      <header className="sticky top-0 z-50 border-b border-line/80 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-[68px] max-w-[1220px] items-center justify-between gap-4 px-4 sm:px-6">
-          <Link to="/" aria-label="EXPORTSENTRY AI home">
-            <Logo />
-          </Link>
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
-            {[
-              ['Why it matters', '#problem'],
-              ['Platform', '#features'],
-              ['Architecture', '#architecture'],
-              ['How it works', '#workflow'],
-              ['Team', '#team'],
-            ].map(([label, href]) => (
-              <a key={href} href={href} className="text-[13px] font-medium text-muted transition hover:text-forest">
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <ButtonLink to="/app" variant="outline" size="sm" className="hidden sm:inline-flex">
-              View demo
-            </ButtonLink>
-            <ButtonLink to="/app" size="sm">
-              Open dashboard <ArrowRight className="size-3.5" />
-            </ButtonLink>
-          </div>
-        </div>
-      </header>
-
-      <main>
-        {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 grid-lines opacity-60" aria-hidden />
-          <div className="pointer-events-none absolute -top-40 -right-24 size-[540px] rounded-full bg-emerald/[0.09] blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute top-40 -left-32 size-[420px] rounded-full bg-gold/[0.07] blur-3xl" aria-hidden />
-          <div className="relative mx-auto grid max-w-[1220px] items-center gap-10 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:pt-20 lg:pb-24">
-            <div>
-              <Reveal>
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald/20 bg-emerald-soft px-3 py-1.5">
-                  <Sparkles className="size-3.5 text-emerald-deep" />
-                  <span className="text-[11.5px] font-semibold tracking-[0.01em] text-emerald-deep">AI export intelligence for Indian MSMEs</span>
-                </div>
-              </Reveal>
-              <Reveal delay={0.06}>
-                <h1 className="display mt-6 text-[clamp(2.7rem,1.6rem+4.4vw,5.1rem)] text-forest">
-                  From export complexity to{' '}
-                  <span className="serif italic font-normal text-emerald-deep">intelligent clarity.</span>
-                </h1>
-              </Reveal>
-              <Reveal delay={0.12}>
-                <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-muted">
-                  EXPORTSENTRY AI checks your invoice, packing list and bill of lading against each other, the destination
-                  rules and incentive conditions — <span className="font-medium text-forest">before</span> the container
-                  leaves. Every warning is evidence-backed, with the field, the rule and the correction.
-                </p>
-              </Reveal>
-              <Reveal delay={0.18}>
-                <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <ButtonLink to="/app" size="lg">
-                    Open live dashboard <ArrowRight className="size-4" />
-                  </ButtonLink>
-                  <ButtonAnchor href="#workflow" variant="outline" size="lg">
-                    Explore how it works <ChevronRight className="size-4" />
-                  </ButtonAnchor>
-                </div>
-              </Reveal>
-              <Reveal delay={0.24}>
-                <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6">
-                  {[
-                    ['50 m', 'quantity gap caught'],
-                    ['8', 'findings explained'],
-                    ['70/100', 'readiness score'],
-                  ].map(([value, label]) => (
-                    <div key={label}>
-                      <dt className="text-[22px] leading-none font-medium tracking-[-0.04em] text-forest">{value}</dt>
-                      <dd className="mt-1.5 text-[11.5px] leading-tight text-muted">{label}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </Reveal>
-            </div>
-
-            <Reveal delay={0.1} className="relative">
-              <div className="relative overflow-hidden rounded-[26px] border border-line bg-white p-3 shadow-[0_40px_90px_-60px_rgba(10,58,42,0.55)]">
-                <div className="flex items-center justify-between px-3 py-2">
-                  <div className="flex items-center gap-2">
-                    <span className="size-1.5 rounded-full bg-emerald" />
-                    <span className="caps text-[8.5px] text-faint">Live trade network</span>
-                  </div>
-                  <span className="rounded-full border border-gold/25 bg-gold-soft px-2 py-0.5 text-[9.5px] font-medium text-gold">Chennai → Hamburg</span>
-                </div>
-                <div className="relative overflow-hidden rounded-[18px] bg-[#f6fcf8]">
-                  <TradeGlobe className="h-[360px] w-full sm:h-[420px]" />
-                </div>
-                <div className="grid gap-2 px-1 pt-3 pb-1 sm:grid-cols-2">
-                  <div className="rounded-xl border border-danger/20 bg-[#fdf4f2] p-3">
-                    <div className="flex items-center gap-1.5 text-[10px] font-semibold text-danger">
-                      <TriangleAlert className="size-3" /> QUANTITY MISMATCH
-                    </div>
-                    <p className="mt-1 text-[12.5px] font-medium text-forest">Invoice 1,000 m · Packing list 950 m</p>
-                    <p className="mt-0.5 text-[10.5px] text-muted">50 m unsupported · EUR 625 at risk</p>
-                  </div>
-                  <div className="rounded-xl border border-line bg-white p-3">
-                    <div className="flex items-center justify-between">
-                      <span className="caps text-[8.5px] text-faint">Readiness</span>
-                      <span className="text-[11px] font-semibold text-gold">Requires correction</span>
-                    </div>
-                    <div className="mt-1.5 flex items-end gap-2">
-                      <span className="text-[27px] leading-none font-medium tracking-[-0.05em] text-forest">70</span>
-                      <span className="pb-0.5 text-[10px] text-faint">/100</span>
-                      <span className="ml-auto pb-0.5 text-[10px] font-medium text-danger">8 findings</span>
-                    </div>
-                    <Meter value={70} tone="gold" className="mt-2" />
-                  </div>
-                </div>
-              </div>
-              <span className="absolute -bottom-3 left-6 hidden rounded-full border border-line bg-white px-3 py-1.5 text-[10px] text-muted shadow-card sm:inline-flex">
-                Demo data · not a live customs feed
-              </span>
-            </Reveal>
-          </div>
-
-          <div className="border-y border-line bg-white/60">
-            <div className="mx-auto flex max-w-[1220px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-4 sm:px-6">
-              <span className="caps text-[8.5px] text-faint">Sources mapped in the demo checklist</span>
-              {['DGFT', 'CBIC', 'ICEGATE', 'EU Access2Markets', 'EUR-Lex', 'ECHA'].map((source) => (
-                <span key={source} className="text-[12px] font-medium text-muted">{source}</span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Problem / solution */}
-        <section id="problem" className="mx-auto max-w-[1220px] scroll-mt-24 px-4 py-16 sm:px-6 lg:py-24">
-          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-            <Reveal>
-              <SectionLabel>The gap before the gate</SectionLabel>
-              <h2 className="display mt-4 text-[clamp(2rem,1.4rem+2.3vw,3.2rem)] text-forest">
-                Most export delays start on page two of a document.
-              </h2>
-              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">
-                A 50-metre difference between the invoice and the packing list is easy to miss across three PDFs, two
-                systems and a WhatsApp thread. It is much harder to miss when every field is compared, sourced and scored.
-              </p>
-            </Reveal>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {[
-                {
-                  icon: ScanText,
-                  title: 'Documents live in silos',
-                  body: 'Invoice, packing list and bill of lading are checked one at a time, by different people, usually after the container is booked.',
-                  tone: 'danger',
-                },
-                {
-                  icon: CircleAlert,
-                  title: 'Warnings without evidence',
-                  body: 'A red flag without the field, page and rule is not actionable. Teams learn to ignore alerts that cannot be traced.',
-                  tone: 'gold',
-                },
-                {
-                  icon: ShieldCheck,
-                  title: 'One source of readiness',
-                  body: 'EXPORTSENTRY compares documents, screens destination requirements and scores the shipment with transparent reasons.',
-                  tone: 'emerald',
-                },
-                {
-                  icon: FileCheck2,
-                  title: 'Correction, not just detection',
-                  body: 'Every finding carries a recommended correction, an owner, a severity and a source — then rolls into a downloadable report.',
-                  tone: 'emerald',
-                },
-              ].map((item, i) => (
-                <Reveal key={item.title} delay={i * 0.05}>
-                  <div className="h-full rounded-card border border-line bg-white p-5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-emerald/30 hover:shadow-lift">
-                    <span className={`grid size-9 place-items-center rounded-xl ${item.tone === 'danger' ? 'bg-[#fdf1ef] text-danger' : item.tone === 'gold' ? 'bg-gold-soft text-gold' : 'bg-emerald-soft text-emerald-deep'}`}>
-                      <item.icon className="size-4" />
-                    </span>
-                    <h3 className="mt-4 text-[14.5px] font-semibold text-forest">{item.title}</h3>
-                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{item.body}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Features */}
-        <section id="features" className="scroll-mt-24 border-y border-line bg-white">
-          <div className="mx-auto max-w-[1220px] px-4 py-16 sm:px-6 lg:py-24">
-            <Reveal>
-              <SectionLabel>Four checks, one workspace</SectionLabel>
-              <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-                <h2 className="display max-w-2xl text-[clamp(2rem,1.4rem+2.3vw,3.2rem)] text-forest">
-                  The intelligence layer between your ERP and customs.
-                </h2>
-                <ButtonLink to="/app" variant="outline" size="sm">
-                  Explore the demo <ArrowUpRight className="size-3.5" />
-                </ButtonLink>
-              </div>
-            </Reveal>
-            <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {[
-                {
-                  icon: Layers,
-                  tag: 'Document intelligence',
-                  title: 'Cross-Document Guardian',
-                  body: 'Extracts and compares seller, buyer, product, quantity, value, currency and weight — then traces every mismatch to its document, field and page.',
-                  link: '/app/documents',
-                },
-                {
-                  icon: ScanText,
-                  tag: 'Classification',
-                  title: 'HS Code Intelligence',
-                  body: 'Ranks candidate tariff lines from the product description with an evidence-strength score and a mandatory human-verification warning.',
-                  link: '/app/hs-code',
-                },
-                {
-                  icon: Globe2,
-                  tag: 'Destination rules',
-                  title: 'Compliance Radar',
-                  body: 'A sourced India → Germany checklist: EORI, textile labelling, REACH, classification and filing evidence, each with a verification date.',
-                  link: '/app/compliance',
-                },
-                {
-                  icon: Gauge,
-                  tag: 'Explainable scoring',
-                  title: 'Readiness & Report',
-                  body: 'A weighted readiness score built from the findings, dimension reasons, corrective-action owners and a downloadable PDF report.',
-                  link: '/app/risk',
-                },
-              ].map((feature, i) => (
-                <Reveal key={feature.title} delay={i * 0.05}>
-                  <Link to={feature.link} className="group flex h-full flex-col rounded-card border border-line bg-panel-2 p-5 transition duration-300 hover:-translate-y-1 hover:border-emerald/40 hover:bg-white hover:shadow-lift">
-                    <div className="flex items-center justify-between">
-                      <span className="grid size-10 place-items-center rounded-xl border border-emerald/15 bg-emerald-soft text-emerald-deep">
-                        <feature.icon className="size-[18px]" />
-                      </span>
-                      <ArrowUpRight className="size-4 text-faint transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-emerald-deep" />
-                    </div>
-                    <p className="caps mt-5 text-[8.5px] text-emerald-deep">{feature.tag}</p>
-                    <h3 className="mt-1.5 text-[16px] font-semibold tracking-[-0.02em] text-forest">{feature.title}</h3>
-                    <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{feature.body}</p>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Workflow + demo */}
-        <section id="workflow" className="mx-auto max-w-[1220px] scroll-mt-24 px-4 py-16 sm:px-6 lg:py-24">
-          <Reveal>
-            <SectionLabel>How the demo runs</SectionLabel>
-            <h2 className="display mt-4 max-w-2xl text-[clamp(2rem,1.4rem+2.3vw,3.2rem)] text-forest">
-              Five minutes of checks. Fewer weeks of waiting.
-            </h2>
-          </Reveal>
-          <div className="mt-10 grid gap-4 lg:grid-cols-4">
-            {[
-              ['01', 'Add a shipment', 'Exporter profile, product, HS code, destination and three commercial documents.'],
-              ['02', 'Extract & compare', 'Fields are normalised and compared across documents; low-confidence reads are flagged.'],
-              ['03', 'Investigate & score', 'Each discrepancy shows both values, the rule, severity, explanation and correction.'],
-              ['04', 'Report & sign off', 'A readiness score, compliance checklist, incentive screen and PDF for human verification.'],
-            ].map(([step, title, body], i) => (
-              <Reveal key={step} delay={i * 0.06}>
-                <div className="relative h-full rounded-card border border-line bg-white p-5">
-                  <span className="text-[11px] font-semibold tracking-[0.12em] text-gold">{step}</span>
-                  <h3 className="mt-3 text-[14.5px] font-semibold text-forest">{title}</h3>
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal className="mt-10">
-            <div className="overflow-hidden rounded-panel border border-forest/15 bg-forest text-white">
-              <div className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:p-12">
-                <div>
-                  <p className="caps text-[8.5px] text-emerald">Ready-made demo scenario</p>
-                  <h3 className="mt-3 text-[clamp(1.8rem,1.2rem+2vw,2.8rem)] leading-[1.05] font-medium tracking-[-0.04em]">
-                    Tamil Nadu Textile Exports · cotton fabric to Germany.
-                  </h3>
-                  <p className="mt-4 max-w-lg text-[13.5px] leading-relaxed text-white/65">
-                    EUR 12,500 invoice, 1,000 metres declared. The packing list accounts for 950. The platform extracts,
-                    compares and explains exactly what needs fixing before the shipping bill is filed.
-                  </p>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <ButtonLink to="/app/shipment" variant="primary" size="md">
-                      Run shipment analysis <ArrowRight className="size-4" />
-                    </ButtonLink>
-                    <ButtonLink to="/app/report" variant="outline" size="md" className="border-white/25 bg-transparent text-white hover:border-emerald hover:bg-white/5 hover:text-white">
-                      See the report <FileText className="size-4" />
-                    </ButtonLink>
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-5 backdrop-blur">
-                  <div className="flex items-center justify-between text-[10px] text-white/55">
-                    <span>EXP-2026-0142</span>
-                    <span className="rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 text-gold">INVESTIGATE</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-white/10 bg-black/10 p-3">
-                      <p className="caps text-[8px] text-white/45">Invoice</p>
-                      <p className="mt-1 text-[22px] font-medium tracking-[-0.04em]">1,000 m</p>
-                      <p className="text-[10px] text-white/45">EUR 12,500.00</p>
-                    </div>
-                    <div className="rounded-xl border border-danger/40 bg-danger/10 p-3">
-                      <p className="caps text-[8px] text-danger">Packing list</p>
-                      <p className="mt-1 text-[22px] font-medium tracking-[-0.04em] text-[#ffb4ab]">950 m</p>
-                      <p className="text-[10px] text-white/45">EUR 11,875.00</p>
-                    </div>
-                  </div>
-                  <div className="mt-3 rounded-xl border border-danger/30 bg-[#3a1b17]/60 px-3 py-2.5 text-[11px] text-[#ffcbc4]">
-                    50 m (5.0%) unsupported by the packing list. Critical severity — correct before filing.
-                  </div>
-                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[10px] text-white/50">
-                    <span>Readiness 70/100</span>
-                    <span>8 findings · 3 docs</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* Measurable outcomes */}
-        <section className="border-y border-line bg-white">
-          <div className="mx-auto max-w-[1220px] px-4 py-16 sm:px-6 lg:py-20">
-            <Reveal>
-              <SectionLabel tone="gold">Measured on the demo scenario</SectionLabel>
-              <div className="mt-4 grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
-                <h2 className="display text-[clamp(2rem,1.4rem+2.3vw,3.1rem)] text-forest">What a five-minute review surfaces.</h2>
-                <p className="max-w-xl text-[13px] leading-relaxed text-muted">
-                  These are the numbers for the one prepared shipment in this build — not a customer claim, an accuracy
-                  figure or a savings estimate. Every one of them is reproducible in the workspace.
-                </p>
-              </div>
-            </Reveal>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {[
-                ['50 m', 'quantity gap flagged', 'Invoice 1,000 m against packing list 950 m, with both values, pages and confidence.'],
-                ['8', 'findings explained', 'Each carries a rule, severity, why it matters and a recommended correction.'],
-                ['70/100', 'readiness with reasons', 'Five weighted dimensions, calculated from the findings rather than written as prose.'],
-                ['5 pages', 'server-generated report', 'A real PDF built by the Worker from the same analysis on screen.'],
-              ].map(([value, label, detail], index) => (
-                <Reveal key={label} delay={index * 0.05}>
-                  <div className="h-full rounded-card border border-line bg-panel-2 p-5">
-                    <p className="text-[30px] leading-none font-medium tracking-[-0.05em] text-forest">{value}</p>
-                    <p className="mt-2 text-[12px] font-semibold text-emerald-deep">{label}</p>
-                    <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{detail}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-            <p className="mt-4 flex items-start gap-2 text-[9.5px] leading-relaxed text-faint">
-              <ShieldCheck className="mt-0.5 size-3 shrink-0" /> Demo scenario figures only. No customer outcome,
-              accuracy, cost-saving or clearance claim is made.
-            </p>
-          </div>
-        </section>
-
-        {/* Architecture */}
-        <section id="architecture" className="mx-auto max-w-[1220px] scroll-mt-24 px-4 py-16 sm:px-6 lg:py-24">
-          <Reveal>
-            <SectionLabel>Under the hood</SectionLabel>
-            <div className="mt-4 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-              <h2 className="display text-[clamp(2rem,1.4rem+2.3vw,3.1rem)] text-forest">One engine, two clients, no hidden model.</h2>
-              <p className="max-w-xl text-[13px] leading-relaxed text-muted">
-                The same TypeScript rules module is imported by the Cloudflare Worker and the browser. A finding computed
-                by the API cannot disagree with the one rendered in the UI, and the PDF is written from that same result.
-              </p>
-            </div>
-          </Reveal>
-          <div className="mt-9 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            {[
-              { icon: Layers, layer: 'Client', stack: 'React 19 · Vite · Tailwind v4', detail: 'Landing page and workspace shell with client-side routing and accessible controls.' },
-              { icon: Globe2, layer: 'API', stack: 'Cloudflare Worker · Hono', detail: 'Validation, extraction profiles, HS ranking, compliance and the report route.' },
-              { icon: FileCheck2, layer: 'Engine', stack: 'Shared deterministic rules', detail: 'Eight checks, weighted scoring and curated regulatory records in one module.' },
-              { icon: FileText, layer: 'Artifacts', stack: 'Dependency-free PDF writer', detail: 'The Worker writes a real five-page PDF — no external service at runtime.' },
-            ].map((item, index) => (
-              <Reveal key={item.layer} delay={index * 0.05}>
-                <div className="h-full rounded-card border border-line bg-white p-5 shadow-card">
-                  <span className="grid size-9 place-items-center rounded-xl bg-emerald-soft text-emerald-deep">
-                    <item.icon className="size-4" />
-                  </span>
-                  <p className="caps mt-4 text-[8px] text-gold">{item.layer}</p>
-                  <p className="mt-1 text-[13px] font-semibold text-forest">{item.stack}</p>
-                  <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{item.detail}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal className="mt-4">
-            <div className="flex flex-col gap-4 rounded-card border border-line bg-forest p-5 text-white sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                {['Upload', 'Normalise', 'Compare', 'Score', 'Human sign-off', 'PDF'].map((step, index) => (
-                  <span key={step} className="flex items-center gap-2">
-                    <span className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1 font-medium">{step}</span>
-                    {index < 5 && <ChevronRight className="size-3 text-white/40" />}
-                  </span>
-                ))}
-              </div>
-              <p className="max-w-sm text-[9.5px] leading-relaxed text-white/60">
-                AI is intentionally not in the critical path of this demo. Extraction and ranking are labelled sample
-                profiles from a curated library; there is no model call at runtime.
-              </p>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* Team */}
-        <section id="team" className="scroll-mt-24 border-t border-line bg-white">
-          <div className="mx-auto grid max-w-[1220px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1fr_auto] md:items-center">
-            <div>
-              <p className="caps text-[8.5px] text-gold">Team IMPACTMINDS</p>
-              <h2 className="mt-2 text-[24px] font-medium tracking-[-0.03em] text-forest">Built by four builders, for the exporters who keep India moving.</h2>
-              <p className="mt-2 max-w-2xl text-[12.5px] text-muted">
-                This is a hackathon demonstration. Document extraction, compliance references and incentive rates are
-                sample data, clearly labelled in the product. Nothing here is official customs clearance, a tariff ruling
-                or a guarantee of benefit.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {TEAM.map((member) => (
-                <span key={member} className="rounded-full border border-line bg-panel-2 px-3 py-1.5 text-[11.5px] font-medium text-forest">{member}</span>
-              ))}
-            </div>
-          </div>
-          <div className="border-t border-line">
-            <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-3 px-4 py-5 text-[11px] text-faint sm:px-6">
-              <span>© 2026 EXPORTSENTRY AI · From Export Complexity to Intelligent Clarity.</span>
-              <span className="flex items-center gap-3">
-                <span>Demo data only</span>
-                <Link to="/app" className="font-medium text-emerald-deep hover:underline">Open dashboard</Link>
-              </span>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  )
-}
 
 /* ------------------------------------------------------------------ */
 /* Workspace shell                                                     */
@@ -546,17 +99,22 @@ function SideNav({ items }: { items: NavItem[] }) {
           to={item.to}
           end={item.end}
           className={({ isActive }) =>
-            `group flex items-center gap-2.5 rounded-control px-2.5 py-2 text-[12.5px] font-medium transition ${
-              isActive ? 'bg-emerald-soft text-forest' : 'text-muted hover:bg-panel-2 hover:text-forest'
+            `group relative flex items-center gap-2.5 rounded-control px-2.5 py-2 text-[12.5px] font-medium transition ${
+              isActive
+                ? 'bg-emerald/10 text-cream shadow-[inset_0_0_24px_-16px_var(--color-emerald)]'
+                : 'text-muted hover:bg-panel-2 hover:text-cream'
             }`
           }
         >
           {({ isActive }) => (
             <>
-              <item.icon className={`size-4 shrink-0 ${isActive ? 'text-emerald-deep' : 'text-faint group-hover:text-emerald-deep'}`} />
+              {isActive && (
+                <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-emerald shadow-[0_0_10px_var(--color-emerald)]" aria-hidden />
+              )}
+              <item.icon className={`size-4 shrink-0 ${isActive ? 'text-emerald' : 'text-faint group-hover:text-emerald'}`} />
               <span className="flex-1">{item.label}</span>
-              {item.section === 'shipment' && <span className="size-1.5 rounded-full bg-danger" aria-label="action required" />}
-              {item.section === 'report' && <span className="rounded bg-gold-soft px-1 py-0.5 text-[8px] font-semibold text-gold">PDF</span>}
+              {item.section === 'shipment' && <span className="size-1.5 rounded-full bg-blocked shadow-[0_0_8px_var(--color-blocked)]" aria-label="action required" />}
+              {item.section === 'report' && <span className="rounded bg-review/15 px-1 py-0.5 font-mono text-[8px] font-semibold text-review">PDF</span>}
             </>
           )}
         </NavLink>
@@ -668,17 +226,22 @@ function Workspace() {
   }
 
   return (
-    <div className="min-h-svh bg-obsidian">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-white lg:flex">
-        <div className="flex h-[68px] shrink-0 items-center border-b border-line px-5">
+    <div className="relative min-h-svh bg-obsidian">
+      <ScreenFx intensity={0.85} />
+      <div className="relative z-10">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-panel/95 backdrop-blur-xl lg:flex">
+        {/* glowing seam where the console rail meets the content */}
+        <span className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-emerald/50 to-transparent" aria-hidden />
+        <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-line px-5">
           <Link to="/"><Logo /></Link>
+          <ThemeToggle />
         </div>
         <div className="flex flex-1 flex-col overflow-y-auto px-3 py-4">
           <div className="mx-1 mb-4 rounded-card border border-line bg-panel-2 p-3">
             <div className="flex items-center gap-2.5">
               <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-forest text-[11px] font-semibold text-emerald">TN</span>
               <div className="min-w-0">
-                <p className="truncate text-[11.5px] font-semibold text-forest">{preferences.workspaceName}</p>
+                <p className="truncate text-[11.5px] font-semibold text-cream">{preferences.workspaceName}</p>
                 <p className="text-[9.5px] text-faint">IEC {EXPORTER.iec} · Coimbatore</p>
               </div>
             </div>
@@ -694,52 +257,54 @@ function Workspace() {
           <SideNav items={NAV_SUPPORT} />
 
           <div className="mt-auto pt-6">
-            <div className="rounded-card border border-line bg-white p-3 shadow-card">
+            <div className="rainbow-frame relative rounded-card border border-line bg-panel p-3">
               <div className="flex items-center justify-between">
                 <span className="caps text-[8px] text-faint">Live readiness</span>
                 <StatusBadge status={analysis.risk.status} />
               </div>
               <div className="mt-2 flex items-end justify-between">
-                <span className="text-[26px] leading-none font-medium tracking-[-0.05em] text-forest">{analysis.risk.overall}<span className="text-[11px] text-faint">/100</span></span>
-                <button onClick={openDiscrepancy} className="text-[10px] font-medium text-emerald-deep hover:underline">
+                <span className="font-mono text-[26px] leading-none font-semibold tracking-[-0.05em] text-cream">{analysis.risk.overall}<span className="text-[11px] text-faint">/100</span></span>
+                <button onClick={openDiscrepancy} className="font-mono text-[10px] font-medium text-emerald hover:underline">
                   {analysis.discrepancies.length} findings
                 </button>
               </div>
-              <Meter value={analysis.risk.overall} tone="gold" className="mt-2" />
-              <p className="mt-2 text-[9.5px] leading-snug text-faint">Deterministic demo engine · human sign-off required</p>
+              <Meter value={analysis.risk.overall} tone="rainbow" className="mt-2" />
+              <p className="mt-2 font-mono text-[9.5px] leading-snug text-faint">Deterministic demo engine · human sign-off required</p>
             </div>
             <div className="mt-3 flex items-center gap-2 px-1">
-              <span className="grid size-6 place-items-center rounded-full bg-forest text-[8px] font-semibold text-white">KJ</span>
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-emerald/15 font-mono text-[8px] font-semibold text-emerald ring-1 ring-emerald/40">KJ</span>
               <div className="min-w-0">
-                <p className="truncate text-[10.5px] font-medium text-forest">Kayalvizhi J</p>
-                <p className="truncate text-[9px] text-faint">Team IMPACTMINDS</p>
+                <p className="truncate text-[10.5px] font-medium text-cream">Kayalvizhi J</p>
+                <p className="truncate font-mono text-[9px] text-faint">Team IMPACTMINDS</p>
               </div>
-              <Link to="/" className="ml-auto text-[9.5px] text-faint hover:text-emerald-deep">Exit</Link>
+              <Link to="/" className="ml-auto font-mono text-[9.5px] text-faint hover:text-emerald">Exit</Link>
             </div>
           </div>
         </div>
       </aside>
 
       <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-line bg-obsidian/85 backdrop-blur-xl">
+          <span className="pointer-events-none absolute inset-x-0 top-0 h-px rainbow-bar opacity-70" aria-hidden />
           <div className="flex h-[60px] items-center gap-3 px-4 sm:px-6">
-            <Link to="/" className="lg:hidden"><Logo compact /></Link>
+            <Link to="/" className="lg:hidden" aria-label="EXPORTSENTRY AI home"><Logo compact /></Link>
             <div className="hidden min-w-0 sm:block">
               <div className="flex items-center gap-2">
-                <span className="text-[12.5px] font-semibold text-forest">Shipment workspace</span>
+                <span className="font-display text-[12px] font-semibold tracking-[0.06em] text-cream uppercase">Shipment workspace</span>
                 <ChevronRight className="size-3 text-faint" />
-                <span className="text-[11.5px] text-muted">{DEMO_SHIPMENT.reference}</span>
-                <span className="rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[9px] font-medium text-muted">{DEMO_SHIPMENT.destination.flag} {DEMO_SHIPMENT.destination.country}</span>
+                <span className="font-mono text-[11.5px] text-emerald">{DEMO_SHIPMENT.reference}</span>
+                <span className="rounded-full border border-line bg-panel-2 px-2 py-0.5 font-mono text-[9px] font-medium text-muted">{DEMO_SHIPMENT.destination.flag} {DEMO_SHIPMENT.destination.country}</span>
               </div>
-              <p className="mt-0.5 text-[9.5px] text-faint">Last validation: {lastRun ?? 'Not run in this session'} · demo data</p>
+              <p className="mt-0.5 font-mono text-[9.5px] text-faint">Last validation: {lastRun ?? 'Not run in this session'} · demo data</p>
             </div>
             <div className="ml-auto flex items-center gap-2">
               <GlobalSearch pages={SEARCH_PAGES} />
               <NotificationBell />
+              <ThemeToggle className="lg:hidden" />
               <Button variant="outline" size="sm" onClick={onDownload} loading={downloading} className="hidden md:inline-flex">
                 <Download className="size-3.5" /> Report PDF
               </Button>
-              <Button size="sm" onClick={() => runAnalysis('header')} loading={analysing}>
+              <Button size="sm" variant="rainbow" onClick={() => runAnalysis('header')} loading={analysing}>
                 {analysing ? 'Analysing…' : 'Analyse shipment'} <ArrowRight className="size-3.5" />
               </Button>
             </div>
@@ -751,7 +316,7 @@ function Workspace() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-medium ${isActive ? 'bg-forest text-white' : 'text-muted'}`
+                  `whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[11px] font-medium transition ${isActive ? 'bg-emerald/15 text-emerald ring-1 ring-emerald/40' : 'text-muted hover:text-cream'}`
                 }
               >
                 {item.label}
@@ -761,6 +326,7 @@ function Workspace() {
         </header>
 
         <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div>
           {section === 'dashboard' && (
             <Dashboard analysis={analysis} onAnalyse={() => runAnalysis()} onDownload={onDownload} downloading={downloading} />
           )}
@@ -784,12 +350,16 @@ function Workspace() {
           {section === 'help' && <HelpPage />}
           {!['dashboard', 'shipment', 'shipments', 'documents', 'hs', 'compliance', 'incentives', 'risk', 'report', 'settings', 'help'].includes(section) && (
             <Card className="p-10 text-center">
-              <p className="text-[18px] font-semibold text-forest">That section is not part of the demo.</p>
+              <p className="font-display text-[18px] font-semibold text-cream">
+                <GlitchText text="That section is not part of the demo." />
+              </p>
               <p className="mt-1 text-[13px] text-muted">Head back to the dashboard to continue.</p>
               <ButtonLink to="/app" className="mt-5">Back to dashboard</ButtonLink>
             </Card>
           )}
+          </div>
         </main>
+      </div>
       </div>
     </div>
   )
@@ -803,9 +373,14 @@ function PageHead({ eyebrow, title, body, actions }: { eyebrow: string; title: s
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="caps text-[8.5px] text-emerald-deep">{eyebrow}</p>
-        <h1 className="mt-1.5 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] font-medium tracking-[-0.04em] text-forest">{title}</h1>
-        <p className="mt-1 max-w-2xl text-[12.5px] text-muted">{body}</p>
+        <p className="caps flex items-center gap-2 text-[8.5px] text-emerald">
+          <span className="size-1 shrink-0 rounded-full bg-emerald shadow-[0_0_8px_var(--color-emerald)]" aria-hidden />
+          {eyebrow}
+        </p>
+        <h1 className="display mt-2 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] text-cream">
+          <DecodeText text={title} duration={950} speed={30} />
+        </h1>
+        <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-muted">{body}</p>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -814,34 +389,51 @@ function PageHead({ eyebrow, title, body, actions }: { eyebrow: string; title: s
 
 function Kpi({ label, value, note, icon, tone = 'emerald' }: { label: string; value: string; note: string; icon: ReactNode; tone?: 'emerald' | 'gold' | 'danger' }) {
   return (
-    <Card className="p-4">
+    <Card className="group relative overflow-hidden p-4 transition duration-300 hover:-translate-y-0.5 hover:border-emerald/45 hover:shadow-[0_0_40px_-26px_rgba(43,245,208,0.95)]">
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-px rainbow-bar opacity-0 transition group-hover:opacity-100" aria-hidden />
       <div className="flex items-start justify-between">
-        <span className={`grid size-8 place-items-center rounded-lg ${tone === 'emerald' ? 'bg-emerald-soft text-emerald-deep' : tone === 'gold' ? 'bg-gold-soft text-gold' : 'bg-[#fdf1ef] text-danger'}`}>
+        <span className={`grid size-8 place-items-center rounded-lg ${tone === 'emerald' ? 'bg-emerald/12 text-emerald' : tone === 'gold' ? 'bg-review/12 text-review' : 'bg-blocked/10 text-blocked'}`}>
           {icon}
         </span>
-        <span className="text-[9.5px] font-medium text-faint">LIVE</span>
+        <span className="caps text-[8px] text-faint">LIVE</span>
       </div>
-      <p className="mt-3 text-[26px] leading-none font-medium tracking-[-0.05em] text-forest">{value}</p>
-      <p className="mt-1 text-[11.5px] font-medium text-ink">{label}</p>
-      <p className="mt-0.5 text-[9.5px] text-faint">{note}</p>
+      <p className="mt-3 font-mono text-[26px] leading-none font-semibold tracking-[-0.05em] text-cream">
+        <DecodeText text={value} duration={800} speed={32} hover={false} />
+      </p>
+      <p className="mt-1.5 text-[11.5px] font-medium text-ink">{label}</p>
+      <p className="mt-0.5 font-mono text-[9.5px] text-faint">{note}</p>
     </Card>
   )
 }
 
-function IssueRow({ issue, onClick }: { issue: Discrepancy; onClick?: () => void }) {
+function IssueRow({ issue, onClick, index = 0 }: { issue: Discrepancy; onClick?: () => void; index?: number }) {
   return (
-    <button onClick={onClick} className="group flex w-full items-start gap-3 rounded-control border border-line bg-white px-3 py-2.5 text-left transition hover:border-emerald/30 hover:bg-panel-2">
-      <span className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${issue.severity === 'critical' || issue.severity === 'high' ? 'bg-[#fdf1ef] text-danger' : 'bg-gold-soft text-gold'}`}>
+    <button
+      onClick={onClick}
+      style={{ animationDelay: `${index * 70}ms` }}
+      className="row-enter group flex w-full items-start gap-3 rounded-control border border-line bg-panel px-3 py-2.5 text-left transition hover:border-emerald/35 hover:bg-emerald/[0.05] hover:shadow-[0_0_30px_-20px_rgba(43,245,208,0.9)]"
+    >
+      <span
+        className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${
+          issue.severity === 'critical' || issue.severity === 'high'
+            ? 'bg-blocked/12 text-blocked'
+            : issue.severity === 'medium'
+              ? 'bg-review/12 text-review'
+              : 'bg-panel-2 text-muted'
+        }`}
+      >
         <TriangleAlert className="size-3.5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[12px] font-semibold text-forest">{issue.title}</span>
+          <span className="text-[12px] font-semibold text-cream">
+            <DecodeRow text={issue.title} index={index} step={80} duration={700} />
+          </span>
           <Badge tone={severityTone(issue.severity)}>{issue.severity}</Badge>
         </span>
-        <span className="mt-0.5 block truncate text-[10.5px] text-muted">{issue.summary}</span>
+        <span className="mt-0.5 block truncate font-mono text-[10.5px] text-muted">{issue.summary}</span>
       </span>
-      <ArrowUpRight className="mt-1 size-3.5 shrink-0 text-faint transition group-hover:text-emerald-deep" />
+      <ArrowUpRight className="mt-1 size-3.5 shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald" />
     </button>
   )
 }
@@ -880,7 +472,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
         <Card className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[13px] font-semibold text-forest">Readiness trend</p>
+              <p className="text-[13px] font-semibold text-cream">Readiness trend</p>
               <p className="mt-0.5 text-[10.5px] text-muted">Portfolio average across the last eight weeks</p>
             </div>
             <div className="flex items-center gap-3 text-[9.5px] text-faint">
@@ -896,7 +488,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
               ['Corrected pre-filing', '6 of 9'],
             ].map(([label, value]) => (
               <div key={label}>
-                <p className="text-[14px] font-medium text-forest">{value}</p>
+                <p className="text-[14px] font-medium text-cream">{value}</p>
                 <p className="mt-0.5 text-[9.5px] text-faint">{label}</p>
               </div>
             ))}
@@ -906,7 +498,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
         <Card className="flex flex-col p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-[13px] font-semibold text-forest">Demo shipment health</p>
+              <p className="text-[13px] font-semibold text-cream">Demo shipment health</p>
               <p className="mt-0.5 text-[10.5px] text-muted">{DEMO_SHIPMENT.reference} · {DEMO_SHIPMENT.destination.country}</p>
             </div>
             <StatusBadge status={analysis.risk.status} />
@@ -918,10 +510,10 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
                 <div key={dimension.key}>
                   <div className="flex items-center justify-between text-[10.5px]">
                     <span className="text-muted">{dimension.label}</span>
-                    <span className="font-medium tabular-nums text-forest">{dimension.score}</span>
+                    <span className="font-medium tabular-nums text-cream">{dimension.score}</span>
                   </div>
                   <div className="mt-1 h-1 overflow-hidden rounded-full bg-line">
-                    <div className={`h-full rounded-full ${dimension.score >= 80 ? 'bg-emerald' : dimension.score >= 60 ? 'bg-gold' : 'bg-danger'}`} style={{ width: `${dimension.score}%` }} />
+                    <div className={`h-full rounded-full ${dimension.score >= 80 ? 'bg-clear' : dimension.score >= 60 ? 'bg-review' : 'bg-blocked'}`} style={{ width: `${dimension.score}%` }} />
                   </div>
                 </div>
               ))}
@@ -937,7 +529,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
         <Card className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
             <div>
-              <p className="text-[13px] font-semibold text-forest">Recent shipments</p>
+              <p className="text-[13px] font-semibold text-cream">Recent shipments</p>
               <p className="text-[10px] text-muted">Sample portfolio · values in document currency</p>
             </div>
             <Link to="/app/shipments" className="text-[10.5px] font-medium text-emerald-deep hover:underline">Open registry</Link>
@@ -946,8 +538,10 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
             <table className="w-full min-w-[620px] text-left">
               <thead>
                 <tr className="border-b border-line bg-panel-2/70">
-                  {['Shipment', 'Destination', 'Value', 'Readiness', 'Status', ''].map((head) => (
-                    <th key={head} className="px-4 py-2 text-[9px] font-semibold tracking-[0.08em] text-faint uppercase">{head}</th>
+                  {['Shipment', 'Destination', 'Value', 'Readiness', 'Status', 'Action'].map((head) => (
+                    <th key={head} scope="col" className="px-4 py-2 text-[9px] font-semibold tracking-[0.08em] text-faint uppercase">
+                      {head === 'Action' ? <span className="sr-only">Action</span> : head}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -957,7 +551,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
                   return (
                     <tr key={shipment.id} className="border-b border-line/70 last:border-0 hover:bg-panel-2/60">
                       <td className="px-4 py-2.5">
-                        <p className="text-[11.5px] font-semibold text-forest">{shipment.reference}</p>
+                        <p className="text-[11.5px] font-semibold text-cream">{shipment.reference}</p>
                         <p className="text-[9.5px] text-faint">{shipment.product}</p>
                       </td>
                       <td className="px-4 py-2.5 text-[11px] text-muted">{shipment.flag} {shipment.destination}</td>
@@ -984,11 +578,11 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
 
         <div className="grid gap-4">
           <Card className="p-5">
-            <p className="text-[13px] font-semibold text-forest">Compliance alerts</p>
+            <p className="text-[13px] font-semibold text-cream">Compliance alerts</p>
             <p className="mt-0.5 text-[10.5px] text-muted">Open items across the demo workspace</p>
             <div className="mt-3 space-y-2">
-              {analysis.discrepancies.slice(0, 3).map((issue) => (
-                <IssueRow key={issue.id} issue={issue} onClick={() => navigate('/app/shipment')} />
+              {analysis.discrepancies.slice(0, 3).map((issue, index) => (
+                <IssueRow key={issue.id} issue={issue} index={index} onClick={() => navigate('/app/shipment')} />
               ))}
             </div>
             <Link to="/app/compliance" className="mt-3 inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-deep hover:underline">
@@ -998,7 +592,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
           <Card className="p-5">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-[13px] font-semibold text-forest">Destination mix</p>
+                <p className="text-[13px] font-semibold text-cream">Destination mix</p>
                 <p className="mt-0.5 text-[10.5px] text-muted">Share of shipment value</p>
               </div>
               <Globe2 className="size-4 text-emerald-deep" />
@@ -1010,7 +604,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
                   <li key={item.label} className="flex items-center gap-2 text-[10.5px]">
                     <span className="size-1.5 rounded-full" style={{ background: item.color }} />
                     <span className="flex-1 text-muted">{item.label}</span>
-                    <span className="font-medium text-forest">{item.value}%</span>
+                    <span className="font-medium text-cream">{item.value}%</span>
                   </li>
                 ))}
               </ul>
@@ -1030,7 +624,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
               <Layers className="size-4" />
             </span>
             <div>
-              <p className="text-[11.5px] font-semibold text-forest">{item.step}</p>
+              <p className="text-[11.5px] font-semibold text-cream">{item.step}</p>
               <p className="text-[10px] font-medium text-emerald-deep">{item.count}</p>
               <p className="mt-0.5 text-[10px] leading-snug text-muted">{item.detail}</p>
             </div>
@@ -1068,11 +662,11 @@ function ShipmentSection({
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line bg-panel-2/50 px-5 py-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-semibold text-forest">{EXPORTER.name}</span>
+                  <span className="text-[11px] font-semibold text-cream">{EXPORTER.name}</span>
                   <ChevronRight className="size-3 text-faint" />
                   <span className="text-[10.5px] text-muted">{DEMO_SHIPMENT.destination.flag} {DEMO_SHIPMENT.buyer.name}</span>
                 </div>
-                <h2 className="mt-1.5 text-[17px] font-semibold tracking-[-0.02em] text-forest">{DEMO_SHIPMENT.product}</h2>
+                <h2 className="mt-1.5 text-[17px] font-semibold tracking-[-0.02em] text-cream">{DEMO_SHIPMENT.product}</h2>
                 <p className="mt-0.5 max-w-xl text-[11px] leading-relaxed text-muted">{DEMO_SHIPMENT.description}</p>
               </div>
               <StatusBadge status={analysis.risk.status} />
@@ -1090,7 +684,7 @@ function ShipmentSection({
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt className="caps text-[7.5px] text-faint">{label}</dt>
-                  <dd className="mt-0.5 text-[11px] font-medium text-forest">{value}</dd>
+                  <dd className="mt-0.5 text-[11px] font-medium text-cream">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -1100,34 +694,34 @@ function ShipmentSection({
             </div>
           </Card>
 
-          <div className="rounded-card border border-danger/25 bg-[#fdf4f2] p-4 sm:p-5">
+          <div className="rounded-card border border-danger/25 bg-blocked/10 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-danger/10 text-danger"><TriangleAlert className="size-[18px]" /></span>
                 <div>
                   <p className="text-[10px] font-semibold tracking-[0.08em] text-danger uppercase">Critical finding · XD-01</p>
-                  <h3 className="mt-1 text-[15px] font-semibold text-forest">Invoice and packing list disagree by 50 metres</h3>
-                  <p className="mt-1 max-w-2xl text-[11.5px] leading-relaxed text-[#6b4a43]">
+                  <h3 className="mt-1 text-[15px] font-semibold text-cream">Invoice and packing list disagree by 50 metres</h3>
+                  <p className="mt-1 max-w-2xl text-[11.5px] leading-relaxed text-muted">
                     Both documents must describe the same consignment. The shipping bill, FOB value basis and any RoDTEP
                     claim are built from this quantity, so filing as-is invites a customs query or a short-shipment dispute.
                   </p>
                 </div>
               </div>
-              <button onClick={onAnalyse} className="rounded-full border border-danger/25 bg-white px-3 py-1.5 text-[10px] font-semibold text-danger transition hover:bg-danger hover:text-white">
+              <button onClick={onAnalyse} className="rounded-full border border-danger/25 bg-panel px-3 py-1.5 text-[10px] font-semibold text-danger transition hover:bg-danger hover:text-white">
                 Re-run validation
               </button>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-              <div className="rounded-xl border border-line bg-white p-3">
+              <div className="rounded-xl border border-line bg-panel p-3">
                 <div className="flex items-center justify-between">
                   <span className="caps text-[8px] text-faint">Commercial invoice</span>
                   <span className="text-[9px] text-faint">field · quantity · p1</span>
                 </div>
-                <p className="mt-1 text-[24px] font-medium tracking-[-0.04em] text-forest">1,000 <span className="text-[12px] text-muted">m</span></p>
+                <p className="mt-1 text-[24px] font-medium tracking-[-0.04em] text-cream">1,000 <span className="text-[12px] text-muted">m</span></p>
                 <p className="text-[10px] text-muted">EUR 12,500.00 at EUR 12.50/m</p>
               </div>
-              <div className="mx-auto grid size-8 place-items-center rounded-full border border-danger/30 bg-white text-[10px] font-semibold text-danger">vs</div>
-              <div className="rounded-xl border border-danger/30 bg-white p-3">
+              <div className="mx-auto grid size-8 place-items-center rounded-full border border-danger/30 bg-panel text-[10px] font-semibold text-danger">vs</div>
+              <div className="rounded-xl border border-danger/30 bg-panel p-3">
                 <div className="flex items-center justify-between">
                   <span className="caps text-[8px] text-danger">Packing list</span>
                   <span className="text-[9px] text-faint">field · quantity · p1</span>
@@ -1137,13 +731,13 @@ function ShipmentSection({
               </div>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-line bg-white/70 p-3">
+              <div className="rounded-lg border border-line bg-panel/70 p-3">
                 <p className="caps text-[7.5px] text-faint">Recommended correction</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#5a433e]">{analysis.discrepancies[0]?.recommendation}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted">{analysis.discrepancies[0]?.recommendation}</p>
               </div>
-              <div className="rounded-lg border border-line bg-white/70 p-3">
+              <div className="rounded-lg border border-line bg-panel/70 p-3">
                 <p className="caps text-[7.5px] text-faint">Rule & evidence</p>
-                <p className="mt-1 text-[10.5px] leading-relaxed text-[#5a433e]">
+                <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
                   Rule XD-01 — cross-document quantity consistency. Extracted with 96% / 97% confidence from two documents. Human verification required.
                 </p>
               </div>
@@ -1153,23 +747,33 @@ function ShipmentSection({
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
               <div>
-                <p className="text-[13px] font-semibold text-forest">All findings</p>
+                <p className="text-[13px] font-semibold text-cream">All findings</p>
                 <p className="text-[10px] text-muted">{analysis.discrepancies.length} findings · sorted by severity</p>
               </div>
               <Badge tone="bad" dot>{analysis.discrepancies.length} open</Badge>
             </div>
             <div className="divide-y divide-line">
-              {analysis.discrepancies.map((issue) => (
-                <details key={issue.id} className="group px-5 py-3 open:bg-panel-2/40">
+              {analysis.discrepancies.map((issue, i) => (
+                <details key={issue.id} className="group row-enter px-5 py-3 open:bg-panel-2/40" style={{ animationDelay: `${i * 70}ms` }}>
                   <summary className="flex cursor-pointer list-none items-start gap-3">
-                    <span className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${issue.severity === 'critical' || issue.severity === 'high' ? 'bg-[#fdf1ef] text-danger' : 'bg-gold-soft text-gold'}`}>
+                    <span
+                      className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${
+                        issue.severity === 'critical' || issue.severity === 'high'
+                          ? 'bg-blocked/12 text-blocked'
+                          : issue.severity === 'medium'
+                            ? 'bg-review/12 text-review'
+                            : 'bg-panel-2 text-muted'
+                      }`}
+                    >
                       <TriangleAlert className="size-3.5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11.5px] font-semibold text-forest">{issue.title}</span>
+                        <span className="text-[11.5px] font-semibold text-cream">
+                          <DecodeRow text={issue.title} index={i} step={80} duration={700} />
+                        </span>
                         <Badge tone={severityTone(issue.severity)}>{issue.severity}</Badge>
-                        <span className="text-[9px] text-faint">{issue.code}</span>
+                        <span className="font-mono text-[9px] text-faint">{issue.code}</span>
                       </span>
                       <span className="mt-0.5 block text-[10.5px] text-muted">{issue.summary}</span>
                     </span>
@@ -1178,9 +782,9 @@ function ShipmentSection({
                   <div className="mt-3 space-y-3 pl-10">
                     <div className="grid gap-2 sm:grid-cols-2">
                       {issue.evidence.map((ev, index) => (
-                        <div key={`${ev.documentId}-${ev.fieldKey}-${index}`} className="rounded-lg border border-line bg-white p-2.5">
+                        <div key={`${ev.documentId}-${ev.fieldKey}-${index}`} className="rounded-lg border border-line bg-panel p-2.5">
                           <p className="caps text-[7.5px] text-faint">{ev.documentTitle} · p{ev.page} · {ev.fieldLabel}</p>
-                          <p className="mt-1 text-[11.5px] font-medium text-forest">{ev.value}</p>
+                          <p className="mt-1 text-[11.5px] font-medium text-cream">{ev.value}</p>
                           <p className="text-[9px] text-faint">Extraction confidence {Math.round(ev.confidence * 100)}%</p>
                         </div>
                       ))}
@@ -1194,7 +798,7 @@ function ShipmentSection({
                       <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{issue.recommendation}</p>
                     </div>
                     <p className="rounded-lg bg-forest-deep px-3 py-2 text-[9.5px] leading-relaxed text-muted">
-                      <span className="font-semibold text-forest">Rule {issue.rule.id} · {issue.rule.label}.</span> {issue.rule.basis} {issue.rule.note}
+                      <span className="font-semibold text-cream">Rule {issue.rule.id} · {issue.rule.label}.</span> {issue.rule.basis} {issue.rule.note}
                     </p>
                   </div>
                 </details>
@@ -1216,7 +820,7 @@ function ShipmentSection({
                     <span className="text-muted">{d.label}</span>
                     <span className="flex items-center gap-1.5">
                       <span className="h-1 w-14 overflow-hidden rounded-full bg-line"><span className={`block h-full ${d.score >= 80 ? 'bg-emerald' : d.score >= 60 ? 'bg-gold' : 'bg-danger'}`} style={{ width: `${d.score}%` }} /></span>
-                      <span className="w-6 text-right font-medium text-forest">{d.score}</span>
+                      <span className="w-6 text-right font-medium text-cream">{d.score}</span>
                     </span>
                   </div>
                 ))}
@@ -1228,14 +832,14 @@ function ShipmentSection({
           </Card>
 
           <Card className="p-4">
-            <p className="text-[12px] font-semibold text-forest">Corrective actions</p>
+            <p className="text-[12px] font-semibold text-cream">Corrective actions</p>
             <p className="mt-0.5 text-[10px] text-muted">Assigned before filing</p>
             <ol className="mt-3 space-y-2.5">
               {analysis.risk.actions.slice(0, 5).map((action) => (
                 <li key={action.id} className="flex gap-2">
                   <span className={`mt-1 size-1.5 shrink-0 rounded-full ${action.severity === 'critical' || action.severity === 'high' ? 'bg-danger' : 'bg-gold'}`} />
                   <div>
-                    <p className="text-[10.5px] font-medium leading-snug text-forest">{action.title}</p>
+                    <p className="text-[10.5px] font-medium leading-snug text-cream">{action.title}</p>
                     <p className="text-[9px] text-faint">{action.owner}</p>
                   </div>
                 </li>
@@ -1246,10 +850,10 @@ function ShipmentSection({
             </ButtonLink>
           </Card>
 
-          <div className="rounded-card border border-line bg-white p-4">
+          <div className="rounded-card border border-line bg-panel p-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-4 text-emerald-deep" />
-              <p className="text-[11px] font-semibold text-forest">Human verification required</p>
+              <p className="text-[11px] font-semibold text-cream">Human verification required</p>
             </div>
             <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted">
               Final status: <span className="font-semibold text-danger">REQUIRES CORRECTION / HUMAN VERIFICATION</span>. This demo does not claim customs clearance.
@@ -1273,7 +877,7 @@ function UploadTile({ type, onUpload }: { type: DocType; onUpload: (type: DocTyp
       <div className="flex min-w-0 items-center gap-2">
         <FileText className="size-4 shrink-0 text-emerald-deep" />
         <div className="min-w-0">
-          <p className="truncate text-[11px] font-medium text-forest">{docTypeLabel[type]}</p>
+          <p className="truncate text-[11px] font-medium text-cream">{docTypeLabel[type]}</p>
           <p className="text-[9px] text-faint">PDF or image · demo extraction</p>
         </div>
       </div>
@@ -1326,7 +930,7 @@ function DocumentsSection({
         <div className="space-y-3">
           <Card className="p-4">
             <div className="flex items-center justify-between">
-              <p className="text-[12.5px] font-semibold text-forest">Shipment documents</p>
+              <p className="text-[12.5px] font-semibold text-cream">Shipment documents</p>
               <span className="text-[9.5px] text-faint">{documents.length} files</span>
             </div>
             <div className="mt-3 space-y-2">
@@ -1336,13 +940,13 @@ function DocumentsSection({
                   <button
                     key={type}
                     onClick={() => doc && setActiveDoc(doc.id)}
-                    className={`flex w-full items-center gap-3 rounded-control border p-2.5 text-left transition ${selected?.type === type ? 'border-emerald/40 bg-emerald-soft/60' : 'border-line bg-white hover:border-line-2'}`}
+                    className={`flex w-full items-center gap-3 rounded-control border p-2.5 text-left transition ${selected?.type === type ? 'border-emerald/40 bg-emerald-soft/60' : 'border-line bg-panel hover:border-line-2'}`}
                   >
-                    <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${doc ? 'bg-white text-emerald-deep' : 'bg-panel-2 text-faint'}`}>
+                    <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${doc ? 'bg-panel text-emerald-deep' : 'bg-panel-2 text-faint'}`}>
                       {doc ? <FileText className="size-4" /> : <FileText className="size-4 opacity-40" />}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[11px] font-medium text-forest">{docTypeLabel[type]}</span>
+                      <span className="block truncate text-[11px] font-medium text-cream">{docTypeLabel[type]}</span>
                       <span className="block truncate text-[9px] text-faint">{doc ? `${doc.number} · ${doc.pages}p · ${doc.fields.length} fields` : 'No file yet'}</span>
                     </span>
                     {doc && <span className="size-1.5 rounded-full bg-emerald" />}
@@ -1365,7 +969,7 @@ function DocumentsSection({
           </Card>
 
           <Card className="p-4">
-            <p className="text-[12px] font-semibold text-forest">Validation snapshot</p>
+            <p className="text-[12px] font-semibold text-cream">Validation snapshot</p>
             <div className="mt-2.5 flex items-center justify-between">
               <span className="text-[10px] text-muted">{analysing ? 'Re-running engine…' : `${analysis.discrepancies.length} findings across ${documents.length} documents`}</span>
               <Badge tone={analysis.risk.overall >= 85 ? 'good' : 'warn'}>{analysis.risk.overall}/100</Badge>
@@ -1389,7 +993,7 @@ function DocumentsSection({
             <Card className="overflow-hidden">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-3.5">
                 <div>
-                  <p className="text-[13px] font-semibold text-forest">{selected.title}</p>
+                  <p className="text-[13px] font-semibold text-cream">{selected.title}</p>
                   <p className="text-[10px] text-muted">{selected.number} · {selected.pages} page{selected.pages > 1 ? 's' : ''} · uploaded {new Date(selected.uploadedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1405,7 +1009,7 @@ function DocumentsSection({
                   <thead>
                     <tr className="border-b border-line bg-panel-2/60">
                       {['Extracted field', 'Value', 'Page', 'Confidence'].map((head) => (
-                        <th key={head} className="px-4 py-2 text-[8.5px] font-semibold tracking-[0.08em] text-faint uppercase">{head}</th>
+                        <th key={head} scope="col" className="px-4 py-2 text-[8.5px] font-semibold tracking-[0.08em] text-faint uppercase">{head}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1413,10 +1017,10 @@ function DocumentsSection({
                     {selected.fields.map((field) => (
                       <tr key={field.key} className="border-b border-line/60 last:border-0">
                         <td className="px-4 py-2 text-[10.5px] text-muted">{field.label}</td>
-                        <td className="px-4 py-2 text-[11px] font-medium text-forest">{field.value}</td>
+                        <td className="px-4 py-2 text-[11px] font-medium text-cream">{field.value}</td>
                         <td className="px-4 py-2 text-[10px] text-faint">p{field.page}</td>
                         <td className="px-4 py-2">
-                          <span className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-medium ${field.confidence < 0.75 ? 'bg-[#fdf1ef] text-danger' : 'bg-emerald-soft text-emerald-deep'}`}>
+                          <span className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-medium ${field.confidence < 0.75 ? 'bg-blocked/10 text-danger' : 'bg-emerald-soft text-emerald-deep'}`}>
                             {Math.round(field.confidence * 100)}%
                           </span>
                         </td>
@@ -1438,7 +1042,7 @@ function DocumentsSection({
               ['Low confidence', '4', 'Require human review'],
             ].map(([label, value, note]) => (
               <Card key={label} className="p-3.5">
-                <p className="text-[22px] leading-none font-medium tracking-[-0.04em] text-forest">{value}</p>
+                <p className="text-[22px] leading-none font-medium tracking-[-0.04em] text-cream">{value}</p>
                 <p className="mt-1 text-[10px] font-medium text-ink">{label}</p>
                 <p className="text-[9px] text-faint">{note}</p>
               </Card>
@@ -1473,7 +1077,7 @@ function HsSection({
       <div className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-4">
           <Card className="p-5">
-            <p className="text-[13px] font-semibold text-forest">Product description</p>
+            <p className="text-[13px] font-semibold text-cream">Product description</p>
             <p className="mt-0.5 text-[10.5px] text-muted">Composition, weave, weight and finish drive the heading.</p>
             <Field label="Description used by the classifier" className="mt-4">
               <textarea
@@ -1488,16 +1092,16 @@ function HsSection({
             </Button>
             <div className="mt-4 rounded-lg border border-gold/25 bg-gold-soft px-3 py-2.5">
               <p className="text-[10px] font-semibold text-gold">Verification warning</p>
-              <p className="mt-0.5 text-[9.5px] leading-relaxed text-[#7a5c2c]">
+              <p className="mt-0.5 text-[9.5px] leading-relaxed text-gold">
                 This demo classifier is deterministic and uses a sample tariff library. It is not a customs ruling. Confirm
                 the weave diagram and g/m² on the mill specification, then obtain a written opinion from a licensed broker.
               </p>
             </div>
           </Card>
           <Card className="p-4">
-            <p className="text-[11.5px] font-semibold text-forest">Why the declared code looks wrong</p>
+            <p className="text-[11.5px] font-semibold text-cream">Why the declared code looks wrong</p>
             <p className="mt-1 text-[10px] leading-relaxed text-muted">
-              The invoice declares <span className="font-semibold text-forest">5208 52 90</span> — printed plain-weave
+              The invoice declares <span className="font-semibold text-cream">5208 52 90</span> — printed plain-weave
               cotton. The product is described as a dyed 3-thread twill at 185 g/m², which points to the dyed-twill
               subheading inside heading 5208.
             </p>
@@ -1516,7 +1120,7 @@ function HsSection({
                     <span className="rounded-md bg-forest px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white">{candidate.code}</span>
                     {index === 0 && <Badge tone="good">Best match</Badge>}
                   </div>
-                  <p className="mt-2 text-[12px] font-semibold text-forest">{candidate.label}</p>
+                  <p className="mt-2 text-[12px] font-semibold text-cream">{candidate.label}</p>
                   <p className="text-[9.5px] text-muted">{candidate.heading}</p>
                 </div>
                 <div className="text-right">
@@ -1529,7 +1133,7 @@ function HsSection({
               <p className="mt-1.5 text-[9px] font-medium text-faint">Distinguishing: {candidate.distinguishing}</p>
             </Card>
           ))}
-          <p className="rounded-card border border-line bg-white px-4 py-3 text-[9px] leading-relaxed text-faint">
+          <p className="rounded-card border border-line bg-panel px-4 py-3 text-[9px] leading-relaxed text-faint">
             Demo tariff library (WCO HS 2022 structure). Rates, national suffixes and trade measures are not included.
           </p>
         </div>
@@ -1573,7 +1177,7 @@ function ComplianceSection({
           <button
             key={value}
             onClick={() => setFilter(value as typeof filter)}
-            className={`rounded-full border px-3 py-1.5 text-[10.5px] font-medium transition ${filter === value ? 'border-forest bg-forest text-white' : 'border-line bg-white text-muted hover:border-line-2'}`}
+            className={`rounded-full border px-3 py-1.5 text-[10.5px] font-medium transition ${filter === value ? 'border-forest bg-forest text-white' : 'border-line bg-panel text-muted hover:border-line-2'}`}
           >
             {label}
           </button>
@@ -1585,11 +1189,11 @@ function ComplianceSection({
           <Card key={item.id} className="p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${item.status === 'satisfied' ? 'bg-emerald-soft text-emerald-deep' : item.status === 'verify' ? 'bg-gold-soft text-gold' : 'bg-[#fdf7e8] text-warn'}`}>
+                <span className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${item.status === 'satisfied' ? 'bg-emerald-soft text-emerald-deep' : item.status === 'verify' ? 'bg-gold-soft text-gold' : 'bg-review/10 text-warn'}`}>
                   {item.status === 'satisfied' ? <Check className="size-3.5" /> : <CircleAlert className="size-3.5" />}
                 </span>
                 <div>
-                  <p className="text-[11.5px] font-semibold leading-snug text-forest">{item.title}</p>
+                  <p className="text-[11.5px] font-semibold leading-snug text-cream">{item.title}</p>
                   <p className="mt-0.5 text-[9px] text-faint">{item.appliesTo}</p>
                 </div>
               </div>
@@ -1608,8 +1212,8 @@ function ComplianceSection({
           </Card>
         ))}
       </div>
-      <div className="mt-4 rounded-card border border-line bg-white p-4 text-[9.5px] leading-relaxed text-muted">
-        <span className="font-semibold text-forest">Important:</span> this radar screens requirements from sample rules and
+      <div className="mt-4 rounded-card border border-line bg-panel p-4 text-[9.5px] leading-relaxed text-muted">
+        <span className="font-semibold text-cream">Important:</span> this radar screens requirements from sample rules and
         links to official sources. It does not certify compliance, issue licences, or replace your customs broker. No
         government approval is implied. Read the latest official text on the linked portal before acting.
         <span className="ml-1 text-faint">Shipment risk score currently {analysis.risk.overall}/100.</span>
@@ -1637,7 +1241,7 @@ function IncentivesSection({ analysis }: { analysis: Analysis }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[15px] font-semibold text-forest">{incentive.name}</h3>
+                  <h3 className="text-[15px] font-semibold text-cream">{incentive.name}</h3>
                   <Badge tone={incentive.applicability === 'potentially_applicable' ? 'good' : incentive.applicability === 'verify' ? 'warn' : 'neutral'}>
                     {incentive.applicability.replace(/_/g, ' ')}
                   </Badge>
@@ -1651,7 +1255,7 @@ function IncentivesSection({ analysis }: { analysis: Analysis }) {
             {incentive.calculation ? (
               <div className="mt-4 rounded-xl border border-emerald/20 bg-emerald-soft/50 p-3">
                 <p className="caps text-[7.5px] text-emerald-deep">Indicative — not sanctioned</p>
-                <p className="mt-1 text-[24px] leading-none font-medium tracking-[-0.04em] text-forest">{inr(incentive.calculation.amountInr)}</p>
+                <p className="mt-1 text-[24px] leading-none font-medium tracking-[-0.04em] text-cream">{inr(incentive.calculation.amountInr)}</p>
                 <p className="mt-1 text-[9.5px] text-muted">{incentive.calculation.basis} × {incentive.calculation.illustrativeRate}% illustrative demo rate</p>
                 <p className="mt-1 text-[8.5px] font-medium text-gold">Replace the demo rate with the notified rate before quoting.</p>
               </div>
@@ -1685,15 +1289,15 @@ function IncentivesSection({ analysis }: { analysis: Analysis }) {
               </div>
             </div>
 
-            <p className="mt-3 rounded-lg border border-gold/20 bg-gold-soft px-2.5 py-2 text-[9px] leading-relaxed text-[#7a5c2c]">{incentive.caveat}</p>
+            <p className="mt-3 rounded-lg border border-gold/20 bg-gold-soft px-2.5 py-2 text-[9px] leading-relaxed text-gold">{incentive.caveat}</p>
             <a href={incentive.source.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[9.5px] font-medium text-emerald-deep hover:underline">
               {incentive.source.label} — verify the current notification <ArrowUpRight className="size-3" />
             </a>
           </Card>
         ))}
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-white p-4">
-        <p className="text-[10px] text-muted">Readiness score after findings: <span className="font-semibold text-forest">{analysis.risk.overall}/100</span>. Incentive screening does not change the compliance status.</p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-panel p-4">
+        <p className="text-[10px] text-muted">Readiness score after findings: <span className="font-semibold text-cream">{analysis.risk.overall}/100</span>. Incentive screening does not change the compliance status.</p>
         <ButtonLink to="/app/report" variant="outline" size="sm">Include in report <ArrowRight className="size-3.5" /></ButtonLink>
       </div>
     </>
@@ -1726,12 +1330,12 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
           <Card className="p-5 text-center">
             <div className="flex justify-center"><ReadinessRing score={analysis.risk.overall} size={190} status={analysis.risk.statusLabel} /></div>
             <p className="mt-3 text-[11px] leading-relaxed text-muted">{analysis.risk.summary}</p>
-            <div className="mt-3 rounded-lg border border-danger/20 bg-[#fdf4f2] px-3 py-2 text-[9.5px] leading-relaxed text-[#6b4a43]">
+            <div className="mt-3 rounded-lg border border-danger/20 bg-blocked/10 px-3 py-2 text-[9.5px] leading-relaxed text-muted">
               Final demo status: <span className="font-semibold">REQUIRES CORRECTION / HUMAN VERIFICATION</span>
             </div>
           </Card>
           <Card className="p-4">
-            <p className="text-[12px] font-semibold text-forest">Scoring model</p>
+            <p className="text-[12px] font-semibold text-cream">Scoring model</p>
             <p className="mt-0.5 text-[9.5px] text-muted">Penalty per finding by severity, weighted by dimension</p>
             <div className="mt-2 space-y-1.5">
               {[
@@ -1742,7 +1346,7 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between border-b border-line/70 pb-1.5 text-[10px] last:border-0">
                   <span className="text-muted">{label}</span>
-                  <span className="font-medium text-forest">{value}</span>
+                  <span className="font-medium text-cream">{value}</span>
                 </div>
               ))}
             </div>
@@ -1753,7 +1357,7 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
         <div className="space-y-4">
           <Card className="p-5">
             <div className="flex items-center justify-between">
-              <p className="text-[13px] font-semibold text-forest">Risk breakdown</p>
+              <p className="text-[13px] font-semibold text-cream">Risk breakdown</p>
               <span className="text-[9.5px] text-faint">Evidence-backed</span>
             </div>
             <div className="mt-3 space-y-3">
@@ -1761,7 +1365,7 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
                 <div key={dimension.key}>
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-medium text-forest">{dimension.label}</span>
+                      <span className="text-[11px] font-medium text-cream">{dimension.label}</span>
                       <span className="text-[8.5px] text-faint">{Math.round(dimension.weight * 100)}% weight</span>
                     </div>
                     <span className={`text-[12px] font-semibold ${dimension.score >= 80 ? 'text-emerald-deep' : dimension.score >= 60 ? 'text-gold' : 'text-danger'}`}>{dimension.score}<span className="text-[8px] text-faint">/100</span></span>
@@ -1777,7 +1381,7 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
 
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
-              <p className="text-[13px] font-semibold text-forest">Corrective action plan</p>
+              <p className="text-[13px] font-semibold text-cream">Corrective action plan</p>
               <Badge tone={doneCount === actionCount && actionCount > 0 ? 'good' : 'warn'}>{doneCount}/{actionCount} complete</Badge>
             </div>
             <div className="border-b border-line px-5 py-2.5">
@@ -1805,7 +1409,7 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className={`text-[11.5px] font-semibold ${completedActions.includes(action.id) ? 'text-muted line-through' : 'text-forest'}`}>{action.title}</p>
+                      <p className={`text-[11.5px] font-semibold ${completedActions.includes(action.id) ? 'text-muted line-through' : 'text-cream'}`}>{action.title}</p>
                       <Badge tone={severityTone(action.severity)}>{action.severity}</Badge>
                     </div>
                     <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{action.detail}</p>
@@ -1817,16 +1421,16 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
           </Card>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-card border border-line bg-white p-4">
-              <p className="text-[11px] font-semibold text-forest">Blocking findings</p>
+            <div className="rounded-card border border-line bg-panel p-4">
+              <p className="text-[11px] font-semibold text-cream">Blocking findings</p>
               <ul className="mt-2 space-y-1">
                 {analysis.risk.blockers.map((blocker) => (
                   <li key={blocker} className="flex gap-1.5 text-[10px] text-muted"><span className="mt-1.5 size-1 shrink-0 rounded-full bg-danger" />{blocker}</li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-card border border-line bg-white p-4">
-              <p className="text-[11px] font-semibold text-forest">What is not being claimed</p>
+            <div className="rounded-card border border-line bg-panel p-4">
+              <p className="text-[11px] font-semibold text-cream">What is not being claimed</p>
               <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted">
                 No customs clearance, tariff ruling, licence approval or incentive sanction. The score is an internal
                 pre-filing readiness indicator from demo data.
@@ -1850,7 +1454,7 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4 no-print">
         <div>
           <p className="caps text-[8.5px] text-emerald-deep">Export readiness report</p>
-          <h1 className="mt-1.5 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] font-medium tracking-[-0.04em] text-forest">Ready for human verification</h1>
+          <h1 className="mt-1.5 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] font-medium tracking-[-0.04em] text-cream">Ready for human verification</h1>
           <p className="mt-1 max-w-xl text-[12.5px] text-muted">The PDF is generated on the server from this same analysis. This preview mirrors its sections.</p>
         </div>
         <div className="flex gap-2">
@@ -1859,19 +1463,19 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
         </div>
       </div>
 
-      <article className="print-paper mx-auto max-w-[860px] rounded-card border border-line bg-white p-7 shadow-card sm:p-9">
+      <article className="print-paper mx-auto max-w-[860px] rounded-card border border-line bg-panel p-7 shadow-card sm:p-9">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-forest pb-4">
           <div>
             <div className="flex items-center gap-2">
               <Logo compact />
-              <span className="text-[15px] font-semibold tracking-[-0.02em] text-forest">EXPORTSENTRY AI</span>
+              <span className="text-[15px] font-semibold tracking-[-0.02em] text-cream">EXPORTSENTRY AI</span>
             </div>
             <p className="caps mt-2 text-[8px] text-emerald-deep">Export readiness report · demo build</p>
-            <h2 className="mt-2 text-[22px] font-medium tracking-[-0.03em] text-forest">{DEMO_SHIPMENT.reference} · {DEMO_SHIPMENT.destination.flag} {DEMO_SHIPMENT.destination.country}</h2>
+            <h2 className="mt-2 text-[22px] font-medium tracking-[-0.03em] text-cream">{DEMO_SHIPMENT.reference} · {DEMO_SHIPMENT.destination.flag} {DEMO_SHIPMENT.destination.country}</h2>
             <p className="text-[10.5px] text-muted print-muted">{DEMO_SHIPMENT.product} · {DEMO_SHIPMENT.quantity.value.toLocaleString('en-IN')} metres · EUR 12,500 · generated 30 Nov 2026</p>
           </div>
           <div className="rounded-xl border border-line bg-panel-2 px-4 py-3 text-right">
-            <p className="text-[30px] leading-none font-medium tracking-[-0.05em] text-forest">{analysis.risk.overall}<span className="text-[11px] text-faint">/100</span></p>
+            <p className="text-[30px] leading-none font-medium tracking-[-0.05em] text-cream">{analysis.risk.overall}<span className="text-[11px] text-faint">/100</span></p>
             <p className="caps text-[7px] text-faint">Readiness</p>
             <p className="mt-1 text-[9px] font-semibold text-danger">REQUIRES CORRECTION</p>
           </div>
@@ -1893,7 +1497,7 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-[8px] text-faint">{label}</dt>
-                <dd className="text-[10px] font-medium text-forest">{value}</dd>
+                <dd className="text-[10px] font-medium text-cream">{value}</dd>
               </div>
             ))}
           </dl>
@@ -1904,7 +1508,7 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
           <div className="mt-2 space-y-1.5">
             {analysis.documents.map((doc) => (
               <div key={doc.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-3 py-2">
-                <p className="text-[10px] font-medium text-forest">{docTypeLabel[doc.type]} · {doc.number}</p>
+                <p className="text-[10px] font-medium text-cream">{docTypeLabel[doc.type]} · {doc.number}</p>
                 <p className="text-[8.5px] text-faint">{doc.pages} pages · {doc.fields.length} fields · demo extraction</p>
               </div>
             ))}
@@ -1917,8 +1521,8 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
             {analysis.discrepancies.map((issue) => (
               <div key={issue.id} className="rounded-lg border border-line px-3 py-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[10px] font-semibold text-forest">{issue.code} · {issue.title}</p>
-                  <span className={`rounded-full px-1.5 py-0.5 text-[8px] font-semibold uppercase ${issue.severity === 'critical' || issue.severity === 'high' ? 'bg-[#fdf1ef] text-danger' : 'bg-gold-soft text-gold'}`}>{issue.severity}</span>
+                  <p className="text-[10px] font-semibold text-cream">{issue.code} · {issue.title}</p>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[8px] font-semibold uppercase ${issue.severity === 'critical' || issue.severity === 'high' ? 'bg-blocked/10 text-danger' : 'bg-gold-soft text-gold'}`}>{issue.severity}</span>
                 </div>
                 <p className="mt-1 text-[9px] leading-relaxed text-muted">{issue.summary}</p>
                 <p className="mt-0.5 text-[8.5px] leading-relaxed text-muted print-muted">{issue.recommendation}</p>
@@ -1934,7 +1538,7 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
               {analysis.compliance.map((item) => (
                 <li key={item.id} className="flex items-start justify-between gap-2 text-[8.5px] text-muted">
                   <span>{item.title}</span>
-                  <span className="shrink-0 font-semibold uppercase text-forest">{item.status.replace(/_/g, ' ')}</span>
+                  <span className="shrink-0 font-semibold uppercase text-cream">{item.status.replace(/_/g, ' ')}</span>
                 </li>
               ))}
             </ul>
@@ -1945,7 +1549,7 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
               <ul className="mt-2 space-y-1.5">
                 {analysis.incentives.map((item) => (
                   <li key={item.id} className="text-[8.5px] leading-relaxed text-muted">
-                    <span className="font-semibold text-forest">{item.name}</span> · {item.applicability.replace(/_/g, ' ')}
+                    <span className="font-semibold text-cream">{item.name}</span> · {item.applicability.replace(/_/g, ' ')}
                     {item.calculation && <> · indicative {inr(item.calculation.amountInr)} (not sanctioned)</>}
                   </li>
                 ))}
@@ -1959,7 +1563,7 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
           <ol className="mt-2 space-y-1.5">
             {analysis.risk.actions.map((action) => (
               <li key={action.id} className="text-[9px] leading-relaxed text-muted">
-                <span className="font-semibold text-forest">{action.id} · {action.title}</span> — {action.detail} <span className="text-faint">Owner: {action.owner}.</span>
+                <span className="font-semibold text-cream">{action.id} · {action.title}</span> — {action.detail} <span className="text-faint">Owner: {action.owner}.</span>
               </li>
             ))}
           </ol>
@@ -1992,13 +1596,14 @@ export function App() {
     <ToastProvider>
       <DemoStoreProvider>
         <BrowserRouter>
+        <CursorHalo />
         <ScrollTop />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/app" element={<Workspace />} />
           <Route path="/app/:section" element={<Workspace />} />
           <Route path="*" element={<NotFound />} />
-          </Routes>
+        </Routes>
         </BrowserRouter>
       </DemoStoreProvider>
     </ToastProvider>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
+import { DecodeText } from '../components/DecodeText'
 import { Badge, Button, ButtonLink, Card, Spinner, useToast } from '../components/ui'
 import { askAssistant } from '../lib/api'
 import type { AssistantAnswer } from '../shared/engine'
@@ -138,9 +139,14 @@ export function HelpPage() {
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="caps text-[8.5px] text-emerald-deep">Help & documentation</p>
-          <h1 className="mt-1.5 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] font-medium tracking-[-0.04em] text-forest">Run the demo in three minutes</h1>
-          <p className="mt-1 max-w-2xl text-[12.5px] text-muted">
+          <p className="caps flex items-center gap-2 text-[8.5px] text-emerald">
+            <span className="size-1 shrink-0 rounded-full bg-emerald shadow-[0_0_8px_var(--color-emerald)]" aria-hidden />
+            Help &amp; documentation
+          </p>
+          <h1 className="display mt-2 text-[clamp(1.6rem,1.2rem+1.2vw,2.1rem)] text-cream">
+            <DecodeText text="Run the demo in three minutes" duration={950} speed={30} />
+          </h1>
+          <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-muted">
             A guided walkthrough, the architecture, an honest account of where AI fits, and a curated assistant that
             answers from a bundled knowledge base.
           </p>
@@ -152,7 +158,7 @@ export function HelpPage() {
         <Card className="p-5">
           <div className="flex items-center gap-2">
             <BookOpen className="size-4 text-emerald-deep" />
-            <p className="text-[13px] font-semibold text-forest">Guided walkthrough</p>
+            <p className="text-[13px] font-semibold text-cream">Guided walkthrough</p>
           </div>
           <ol className="mt-4 space-y-3">
             {QUICK_START.map((item) => (
@@ -161,7 +167,7 @@ export function HelpPage() {
                   {item.step}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11.5px] font-semibold text-forest">{item.title}</p>
+                  <p className="text-[11.5px] font-semibold text-cream">{item.title}</p>
                   <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">{item.body}</p>
                   <ButtonLink to={item.to} variant="ghost" size="sm" className="mt-1 h-7 px-0 text-emerald-deep hover:bg-transparent">
                     {item.label} <ArrowRight className="size-3" />
@@ -174,13 +180,13 @@ export function HelpPage() {
 
         <div className="space-y-4">
           <Card className="p-5">
-            <p className="text-[12px] font-semibold text-forest">Keyboard shortcuts</p>
+            <p className="text-[12px] font-semibold text-cream">Keyboard shortcuts</p>
             <dl className="mt-3 space-y-2">
               {SHORTCUTS.map(([keys, label]) => (
                 <div key={keys} className="flex items-center justify-between gap-3 border-b border-line/70 pb-1.5 last:border-0">
                   <dt className="text-[10.5px] text-muted">{label}</dt>
                   <dd>
-                    <kbd className="rounded border border-line bg-panel-2 px-1.5 py-0.5 text-[9.5px] font-medium text-forest">{keys}</kbd>
+                    <kbd className="rounded border border-line bg-panel-2 px-1.5 py-0.5 text-[9.5px] font-medium text-cream">{keys}</kbd>
                   </dd>
                 </div>
               ))}
@@ -189,7 +195,7 @@ export function HelpPage() {
           <Card className="p-5">
             <div className="flex items-center gap-2">
               <LifeBuoy className="size-4 text-emerald-deep" />
-              <p className="text-[12px] font-semibold text-forest">This is a demo, not advice</p>
+              <p className="text-[12px] font-semibold text-cream">This is a demo, not advice</p>
             </div>
             <p className="mt-2 text-[10px] leading-relaxed text-muted">
               Nothing here is customs clearance, a tariff ruling, a licence or a sanctioned incentive. Always verify the
@@ -201,12 +207,12 @@ export function HelpPage() {
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
         <Card className="p-5">
-          <p className="text-[13px] font-semibold text-forest">How the product is built</p>
+          <p className="text-[13px] font-semibold text-cream">How the product is built</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {ARCHITECTURE.map((item) => (
               <div key={item.layer} className="rounded-control border border-line bg-panel-2 p-3">
                 <p className="caps text-[7.5px] text-emerald-deep">{item.layer}</p>
-                <p className="mt-1 text-[11px] font-medium text-forest">{item.stack}</p>
+                <p className="mt-1 text-[11px] font-medium text-cream">{item.stack}</p>
                 <p className="mt-1 text-[9.5px] leading-relaxed text-muted">{item.detail}</p>
               </div>
             ))}
@@ -214,7 +220,7 @@ export function HelpPage() {
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[9.5px] text-faint">
             {['Documents', 'Normalise', 'Compare', 'Score', 'Report'].map((step, index) => (
               <span key={step} className="flex items-center gap-2">
-                <span className="rounded-full border border-line bg-white px-2 py-0.5 font-medium text-muted">{step}</span>
+                <span className="rounded-full border border-line bg-panel px-2 py-0.5 font-medium text-muted">{step}</span>
                 {index < 4 && <ChevronRight className="size-3" />}
               </span>
             ))}
@@ -224,7 +230,7 @@ export function HelpPage() {
         <Card className="p-5">
           <div className="flex items-center gap-2">
             <Sparkles className="size-4 text-gold" />
-            <p className="text-[12px] font-semibold text-forest">Where AI fits — and where it does not</p>
+            <p className="text-[12px] font-semibold text-cream">Where AI fits — and where it does not</p>
           </div>
           <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
             The intelligence in this demo is deterministic: explicit rules, a curated tariff library and a hand-written
@@ -236,7 +242,7 @@ export function HelpPage() {
               <p className="mt-0.5 text-[9.5px] leading-relaxed text-muted">Field extraction from scanned documents, product description normalisation and candidate ranking — always with a confidence score and human review.</p>
             </div>
             <div className="rounded-lg border border-gold/20 bg-gold-soft px-2.5 py-2">
-              <p className="text-[9.5px] font-semibold text-[#7a5c2c]">This build instead</p>
+              <p className="text-[9.5px] font-semibold text-gold">This build instead</p>
               <p className="mt-0.5 text-[9.5px] leading-relaxed text-muted">Applies curated extraction profiles and labels every simulated value. No accuracy claim is made for a model that is not running.</p>
             </div>
           </div>
@@ -246,7 +252,7 @@ export function HelpPage() {
       <Card className="mt-4 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold text-forest">Ask the demo assistant</p>
+            <p className="text-[13px] font-semibold text-cream">Ask the demo assistant</p>
             <p className="mt-0.5 text-[10.5px] text-muted">Answers come from a curated knowledge base served by the Worker. No LLM is connected.</p>
           </div>
           <Badge tone="neutral">Deterministic answers</Badge>
@@ -263,7 +269,7 @@ export function HelpPage() {
             onChange={(event) => setQuestion(event.target.value)}
             placeholder="e.g. Why is the quantity mismatch critical?"
             aria-label="Ask the demo assistant"
-            className="h-10 min-w-[220px] flex-1 rounded-control border border-line bg-white px-3 text-[12.5px] text-ink placeholder:text-faint focus:border-emerald/50 focus:ring-2 focus:ring-emerald/10 focus:outline-none"
+            className="h-10 min-w-[220px] flex-1 rounded-control border border-line bg-panel px-3 text-[12.5px] text-ink placeholder:text-faint focus:border-emerald/50 focus:ring-2 focus:ring-emerald/10 focus:outline-none"
           />
           <Button type="submit" size="md" loading={loading}>
             <Send className="size-3.5" /> Ask
@@ -274,7 +280,7 @@ export function HelpPage() {
             <button
               key={prompt}
               onClick={() => void ask(prompt)}
-              className="rounded-full border border-line bg-panel-2 px-2.5 py-1 text-[10px] text-muted transition hover:border-emerald/40 hover:text-forest"
+              className="rounded-full border border-line bg-panel-2 px-2.5 py-1 text-[10px] text-muted transition hover:border-emerald/40 hover:text-cream"
             >
               {prompt}
             </button>
@@ -301,7 +307,7 @@ export function HelpPage() {
                 ))}
               </ul>
             )}
-            <p className="mt-2 flex gap-1.5 rounded-lg bg-white px-2.5 py-2 text-[9px] leading-relaxed text-faint">
+            <p className="mt-2 flex gap-1.5 rounded-lg bg-panel px-2.5 py-2 text-[9px] leading-relaxed text-faint">
               <TriangleAlert className="mt-0.5 size-2.5 shrink-0" /> {answer.disclaimer}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -309,7 +315,7 @@ export function HelpPage() {
                 <button
                   key={followUp}
                   onClick={() => void ask(followUp)}
-                  className="rounded-full border border-line bg-white px-2.5 py-1 text-[10px] text-muted transition hover:border-emerald/40 hover:text-forest"
+                  className="rounded-full border border-line bg-panel px-2.5 py-1 text-[10px] text-muted transition hover:border-emerald/40 hover:text-cream"
                 >
                   {followUp}
                 </button>
@@ -321,11 +327,11 @@ export function HelpPage() {
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
         <Card className="p-5">
-          <p className="text-[13px] font-semibold text-forest">Frequently asked</p>
+          <p className="text-[13px] font-semibold text-cream">Frequently asked</p>
           <div className="mt-3 divide-y divide-line">
             {FAQ.map((item) => (
               <details key={item.q} className="group py-2.5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[11px] font-medium text-forest">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[11px] font-medium text-cream">
                   {item.q}
                   <ChevronRight className="size-3.5 shrink-0 text-faint transition group-open:rotate-90" />
                 </summary>
@@ -339,7 +345,7 @@ export function HelpPage() {
           <Card className="p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-4 text-emerald-deep" />
-              <p className="text-[12px] font-semibold text-forest">Demo credentials</p>
+              <p className="text-[12px] font-semibold text-cream">Demo credentials</p>
             </div>
             <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
               None required. There is no login in this build — open the dashboard directly. Every visitor sees the same
@@ -349,7 +355,7 @@ export function HelpPage() {
           <Card className="p-5">
             <div className="flex items-center gap-2">
               <Command className="size-4 text-emerald-deep" />
-              <p className="text-[12px] font-semibold text-forest">Known limits</p>
+              <p className="text-[12px] font-semibold text-cream">Known limits</p>
             </div>
             <ul className="mt-2 space-y-1.5">
               {[
@@ -367,7 +373,7 @@ export function HelpPage() {
               <FileText className="size-3.5" /> Open settings
             </ButtonLink>
           </Card>
-          <div className="rounded-card border border-line bg-white p-4 text-[9.5px] leading-relaxed text-faint">
+          <div className="rounded-card border border-line bg-panel p-4 text-[9.5px] leading-relaxed text-faint">
             Built by Team IMPACTMINDS — Kayalvizhi J (lead), Harini S, Yashaswini M, Aarthi L — for BUILD 2036 · TiE Global
             Summit 2026. <span className="inline-flex items-center gap-1 text-emerald-deep"><Check className="size-2.5" /> Demo data, honestly labelled.</span>
           </div>
