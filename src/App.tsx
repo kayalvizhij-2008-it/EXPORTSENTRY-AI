@@ -5,14 +5,17 @@ import {
   Check,
   ChevronRight,
   CircleAlert,
+  ClipboardList,
   Download,
   FileCheck2,
   FileText,
   Gauge,
   Globe2,
   Layers,
+  LifeBuoy,
   Package,
   ScanText,
+  Settings2,
   ShieldCheck,
   Sparkles,
   TriangleAlert,
@@ -23,7 +26,8 @@ import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, use
 
 import { Donut, ReadinessRing, StatusBadge, TrendChart } from './components/Charts'
 import { TradeGlobe } from './components/TradeGlobe'
-import { Badge, Button, ButtonLink, Card, Field, Logo, Meter, Reveal, SectionLabel, ToastProvider, useToast } from './components/ui'
+import { Badge, Button, ButtonAnchor, ButtonLink, Card, Field, Logo, Meter, Reveal, SectionLabel, ToastProvider, useToast } from './components/ui'
+import { GlobalSearch, NotificationBell } from './components/WorkspaceTools'
 import {
   COMPLIANCE,
   DEMO_ANALYSIS,
@@ -33,7 +37,6 @@ import {
   EXPORTER,
   INCENTIVES,
   READINESS_TREND,
-  SHIPMENTS,
   analyze,
   docTypeLabel,
   inr,
@@ -45,6 +48,10 @@ import {
   type ShipmentDocument,
 } from './shared/engine'
 import { downloadReport, extractDocument, suggestHs, validateShipment } from './lib/api'
+import { DemoStoreProvider, useDemoStore } from './lib/demoStore'
+import { HelpPage } from './pages/HelpPage'
+import { SettingsPage } from './pages/SettingsPage'
+import { ShipmentsPage } from './pages/ShipmentsPage'
 
 const TEAM = ['Kayalvizhi J · Team Lead', 'Harini S', 'Yashaswini M', 'Aarthi L']
 
@@ -70,6 +77,7 @@ function Landing() {
             {[
               ['Why it matters', '#problem'],
               ['Platform', '#features'],
+              ['Architecture', '#architecture'],
               ['How it works', '#workflow'],
               ['Team', '#team'],
             ].map(([label, href]) => (
@@ -121,9 +129,9 @@ function Landing() {
                   <ButtonLink to="/app" size="lg">
                     Open live dashboard <ArrowRight className="size-4" />
                   </ButtonLink>
-                  <ButtonLink to="/app/shipment" variant="outline" size="lg">
-                    Run the shipment demo <ChevronRight className="size-4" />
-                  </ButtonLink>
+                  <ButtonAnchor href="#workflow" variant="outline" size="lg">
+                    Explore how it works <ChevronRight className="size-4" />
+                  </ButtonAnchor>
                 </div>
               </Reveal>
               <Reveal delay={0.24}>
@@ -385,6 +393,91 @@ function Landing() {
           </Reveal>
         </section>
 
+        {/* Measurable outcomes */}
+        <section className="border-y border-line bg-white">
+          <div className="mx-auto max-w-[1220px] px-4 py-16 sm:px-6 lg:py-20">
+            <Reveal>
+              <SectionLabel tone="gold">Measured on the demo scenario</SectionLabel>
+              <div className="mt-4 grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+                <h2 className="display text-[clamp(2rem,1.4rem+2.3vw,3.1rem)] text-forest">What a five-minute review surfaces.</h2>
+                <p className="max-w-xl text-[13px] leading-relaxed text-muted">
+                  These are the numbers for the one prepared shipment in this build — not a customer claim, an accuracy
+                  figure or a savings estimate. Every one of them is reproducible in the workspace.
+                </p>
+              </div>
+            </Reveal>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                ['50 m', 'quantity gap flagged', 'Invoice 1,000 m against packing list 950 m, with both values, pages and confidence.'],
+                ['8', 'findings explained', 'Each carries a rule, severity, why it matters and a recommended correction.'],
+                ['70/100', 'readiness with reasons', 'Five weighted dimensions, calculated from the findings rather than written as prose.'],
+                ['5 pages', 'server-generated report', 'A real PDF built by the Worker from the same analysis on screen.'],
+              ].map(([value, label, detail], index) => (
+                <Reveal key={label} delay={index * 0.05}>
+                  <div className="h-full rounded-card border border-line bg-panel-2 p-5">
+                    <p className="text-[30px] leading-none font-medium tracking-[-0.05em] text-forest">{value}</p>
+                    <p className="mt-2 text-[12px] font-semibold text-emerald-deep">{label}</p>
+                    <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{detail}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+            <p className="mt-4 flex items-start gap-2 text-[9.5px] leading-relaxed text-faint">
+              <ShieldCheck className="mt-0.5 size-3 shrink-0" /> Demo scenario figures only. No customer outcome,
+              accuracy, cost-saving or clearance claim is made.
+            </p>
+          </div>
+        </section>
+
+        {/* Architecture */}
+        <section id="architecture" className="mx-auto max-w-[1220px] scroll-mt-24 px-4 py-16 sm:px-6 lg:py-24">
+          <Reveal>
+            <SectionLabel>Under the hood</SectionLabel>
+            <div className="mt-4 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+              <h2 className="display text-[clamp(2rem,1.4rem+2.3vw,3.1rem)] text-forest">One engine, two clients, no hidden model.</h2>
+              <p className="max-w-xl text-[13px] leading-relaxed text-muted">
+                The same TypeScript rules module is imported by the Cloudflare Worker and the browser. A finding computed
+                by the API cannot disagree with the one rendered in the UI, and the PDF is written from that same result.
+              </p>
+            </div>
+          </Reveal>
+          <div className="mt-9 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {[
+              { icon: Layers, layer: 'Client', stack: 'React 19 · Vite · Tailwind v4', detail: 'Landing page and workspace shell with client-side routing and accessible controls.' },
+              { icon: Globe2, layer: 'API', stack: 'Cloudflare Worker · Hono', detail: 'Validation, extraction profiles, HS ranking, compliance and the report route.' },
+              { icon: FileCheck2, layer: 'Engine', stack: 'Shared deterministic rules', detail: 'Eight checks, weighted scoring and curated regulatory records in one module.' },
+              { icon: FileText, layer: 'Artifacts', stack: 'Dependency-free PDF writer', detail: 'The Worker writes a real five-page PDF — no external service at runtime.' },
+            ].map((item, index) => (
+              <Reveal key={item.layer} delay={index * 0.05}>
+                <div className="h-full rounded-card border border-line bg-white p-5 shadow-card">
+                  <span className="grid size-9 place-items-center rounded-xl bg-emerald-soft text-emerald-deep">
+                    <item.icon className="size-4" />
+                  </span>
+                  <p className="caps mt-4 text-[8px] text-gold">{item.layer}</p>
+                  <p className="mt-1 text-[13px] font-semibold text-forest">{item.stack}</p>
+                  <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{item.detail}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal className="mt-4">
+            <div className="flex flex-col gap-4 rounded-card border border-line bg-forest p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                {['Upload', 'Normalise', 'Compare', 'Score', 'Human sign-off', 'PDF'].map((step, index) => (
+                  <span key={step} className="flex items-center gap-2">
+                    <span className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1 font-medium">{step}</span>
+                    {index < 5 && <ChevronRight className="size-3 text-white/40" />}
+                  </span>
+                ))}
+              </div>
+              <p className="max-w-sm text-[9.5px] leading-relaxed text-white/60">
+                AI is intentionally not in the critical path of this demo. Extraction and ranking are labelled sample
+                profiles from a curated library; there is no model call at runtime.
+              </p>
+            </div>
+          </Reveal>
+        </section>
+
         {/* Team */}
         <section id="team" className="scroll-mt-24 border-t border-line bg-white">
           <div className="mx-auto grid max-w-[1220px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1fr_auto] md:items-center">
@@ -422,8 +515,11 @@ function Landing() {
 /* Workspace shell                                                     */
 /* ------------------------------------------------------------------ */
 
-const NAV = [
+type NavItem = { to: string; label: string; icon: typeof BarChart3; end?: boolean; section: string }
+
+const NAV: NavItem[] = [
   { to: '/app', label: 'Dashboard', icon: BarChart3, end: true, section: 'dashboard' },
+  { to: '/app/shipments', label: 'Shipment registry', icon: ClipboardList, section: 'shipments' },
   { to: '/app/shipment', label: 'Shipment analysis', icon: Package, section: 'shipment' },
   { to: '/app/documents', label: 'Documents', icon: FileText, section: 'documents' },
   { to: '/app/hs-code', label: 'HS code', icon: ScanText, section: 'hs' },
@@ -432,6 +528,42 @@ const NAV = [
   { to: '/app/risk', label: 'Risk engine', icon: Gauge, section: 'risk' },
   { to: '/app/report', label: 'Export report', icon: Download, section: 'report' },
 ]
+
+const NAV_SUPPORT: NavItem[] = [
+  { to: '/app/help', label: 'Help & docs', icon: LifeBuoy, section: 'help' },
+  { to: '/app/settings', label: 'Settings', icon: Settings2, section: 'settings' },
+]
+
+const ALL_NAV = [...NAV, ...NAV_SUPPORT]
+const SEARCH_PAGES = ALL_NAV.map((item) => ({ to: item.to, label: item.label }))
+
+function SideNav({ items }: { items: NavItem[] }) {
+  return (
+    <nav className="flex flex-col gap-0.5" aria-label="Workspace">
+      {items.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.end}
+          className={({ isActive }) =>
+            `group flex items-center gap-2.5 rounded-control px-2.5 py-2 text-[12.5px] font-medium transition ${
+              isActive ? 'bg-emerald-soft text-forest' : 'text-muted hover:bg-panel-2 hover:text-forest'
+            }`
+          }
+        >
+          {({ isActive }) => (
+            <>
+              <item.icon className={`size-4 shrink-0 ${isActive ? 'text-emerald-deep' : 'text-faint group-hover:text-emerald-deep'}`} />
+              <span className="flex-1">{item.label}</span>
+              {item.section === 'shipment' && <span className="size-1.5 rounded-full bg-danger" aria-label="action required" />}
+              {item.section === 'report' && <span className="rounded bg-gold-soft px-1 py-0.5 text-[8px] font-semibold text-gold">PDF</span>}
+            </>
+          )}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -444,6 +576,7 @@ function ScrollTop() {
 function Workspace() {
   const { section = 'dashboard' } = useParams()
   const { push } = useToast()
+  const { preferences } = useDemoStore()
   const navigate = useNavigate()
   const [analysis, setAnalysis] = useState<Analysis>(() => analyze(DEMO_DOCUMENTS))
   const [documents, setDocuments] = useState<ShipmentDocument[]>(DEMO_DOCUMENTS)
@@ -463,7 +596,13 @@ function Workspace() {
       setAnalysis(result)
       setLastRun(new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))
       const critical = result.discrepancies.find((d) => d.severity === 'critical')
-      push(critical ? `Validation complete · ${critical.title.toLowerCase()} detected` : 'Validation complete — no critical finding', 'success')
+      if (critical && preferences.notifyCritical) {
+        push(`Validation complete · ${critical.title.toLowerCase()} detected`, 'success')
+      } else if (critical) {
+        push('Validation complete — open the findings list. Critical-finding notifications are off in Settings.', 'info')
+      } else {
+        push('Validation complete — no critical finding', 'success')
+      }
       if (source === 'header') navigate('/app/shipment')
     } catch (error) {
       push(error instanceof Error ? error.message : 'Validation failed. Please retry.', 'error')
@@ -494,10 +633,14 @@ function Workspace() {
       const next = [...documents.filter((doc) => doc.type !== type), result.document]
       setDocuments(next)
       setActiveDoc(result.document.id)
-      const revalidated = await validateShipment(next)
-      setAnalysis(revalidated)
-      setLastRun(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }))
-      push(`${docTypeLabel[type]} uploaded · demo extraction profile applied. No OCR engine ran.`, 'info')
+      if (preferences.autoAnalyse) {
+        const revalidated = await validateShipment(next)
+        setAnalysis(revalidated)
+        setLastRun(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }))
+        push(`${docTypeLabel[type]} uploaded · demo extraction profile applied and re-validated. No OCR engine ran.`, 'info')
+      } else {
+        push(`${docTypeLabel[type]} uploaded. Auto-validation is off — run “Analyse shipment” when ready.`, 'info')
+      }
     } catch (error) {
       push(error instanceof Error ? error.message : 'Upload failed. Please retry.', 'error')
     }
@@ -535,7 +678,7 @@ function Workspace() {
             <div className="flex items-center gap-2.5">
               <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-forest text-[11px] font-semibold text-emerald">TN</span>
               <div className="min-w-0">
-                <p className="truncate text-[11.5px] font-semibold text-forest">Tamil Nadu Textile Exports</p>
+                <p className="truncate text-[11.5px] font-semibold text-forest">{preferences.workspaceName}</p>
                 <p className="text-[9.5px] text-faint">IEC {EXPORTER.iec} · Coimbatore</p>
               </div>
             </div>
@@ -546,29 +689,9 @@ function Workspace() {
           </div>
 
           <p className="caps mb-2 px-2 text-[8px] text-faint">Workspace</p>
-          <nav className="flex flex-col gap-0.5" aria-label="Workspace">
-            {NAV.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `group flex items-center gap-2.5 rounded-control px-2.5 py-2 text-[12.5px] font-medium transition ${
-                    isActive ? 'bg-emerald-soft text-forest' : 'text-muted hover:bg-panel-2 hover:text-forest'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <item.icon className={`size-4 shrink-0 ${isActive ? 'text-emerald-deep' : 'text-faint group-hover:text-emerald-deep'}`} />
-                    <span className="flex-1">{item.label}</span>
-                    {item.section === 'shipment' && <span className="size-1.5 rounded-full bg-danger" aria-label="action required" />}
-                    {item.section === 'report' && <span className="rounded bg-gold-soft px-1 py-0.5 text-[8px] font-semibold text-gold">PDF</span>}
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
+          <SideNav items={NAV} />
+          <p className="caps mt-5 mb-2 px-2 text-[8px] text-faint">Support</p>
+          <SideNav items={NAV_SUPPORT} />
 
           <div className="mt-auto pt-6">
             <div className="rounded-card border border-line bg-white p-3 shadow-card">
@@ -611,7 +734,9 @@ function Workspace() {
               <p className="mt-0.5 text-[9.5px] text-faint">Last validation: {lastRun ?? 'Not run in this session'} · demo data</p>
             </div>
             <div className="ml-auto flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onDownload} loading={downloading} className="hidden sm:inline-flex">
+              <GlobalSearch pages={SEARCH_PAGES} />
+              <NotificationBell />
+              <Button variant="outline" size="sm" onClick={onDownload} loading={downloading} className="hidden md:inline-flex">
                 <Download className="size-3.5" /> Report PDF
               </Button>
               <Button size="sm" onClick={() => runAnalysis('header')} loading={analysing}>
@@ -620,7 +745,7 @@ function Workspace() {
             </div>
           </div>
           <nav className="no-scrollbar flex gap-1 overflow-x-auto border-t border-line/70 px-3 py-1.5 lg:hidden" aria-label="Workspace sections">
-            {NAV.map((item) => (
+            {ALL_NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -642,6 +767,7 @@ function Workspace() {
           {section === 'shipment' && (
             <ShipmentSection analysis={analysis} onAnalyse={() => runAnalysis()} lastRun={lastRun} />
           )}
+          {section === 'shipments' && <ShipmentsPage />}
           {section === 'documents' && (
             <DocumentsSection documents={documents} activeDoc={activeDoc} setActiveDoc={setActiveDoc} onUpload={onUpload} analysis={analysis} analysing={analysing} />
           )}
@@ -654,7 +780,9 @@ function Workspace() {
           {section === 'incentives' && <IncentivesSection analysis={analysis} />}
           {section === 'risk' && <RiskSection analysis={analysis} onAnalyse={() => runAnalysis()} analysing={analysing} onDownload={onDownload} downloading={downloading} />}
           {section === 'report' && <ReportSection analysis={analysis} onDownload={onDownload} downloading={downloading} />}
-          {!['dashboard', 'shipment', 'documents', 'hs', 'compliance', 'incentives', 'risk', 'report'].includes(section) && (
+          {section === 'settings' && <SettingsPage />}
+          {section === 'help' && <HelpPage />}
+          {!['dashboard', 'shipment', 'shipments', 'documents', 'hs', 'compliance', 'incentives', 'risk', 'report', 'settings', 'help'].includes(section) && (
             <Card className="p-10 text-center">
               <p className="text-[18px] font-semibold text-forest">That section is not part of the demo.</p>
               <p className="mt-1 text-[13px] text-muted">Head back to the dashboard to continue.</p>
@@ -724,6 +852,9 @@ function IssueRow({ issue, onClick }: { issue: Discrepancy; onClick?: () => void
 
 function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis: Analysis; onAnalyse: () => void; onDownload: () => void; downloading: boolean }) {
   const navigate = useNavigate()
+  const { records } = useDemoStore()
+  const needsAttention = records.filter((record) => record.status !== 'ready').length
+  const onHold = records.filter((record) => record.status === 'hold').length
   return (
     <>
       <PageHead
@@ -739,7 +870,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Active shipments" value="5" note="2 awaiting correction · 1 on hold" icon={<Package className="size-4" />} />
+        <Kpi label="Registry shipments" value={String(records.length)} note={`${needsAttention} need attention · ${onHold} on hold`} icon={<Package className="size-4" />} />
         <Kpi label="Documents analysed" value="14" note="3 in the live demo workspace" icon={<FileText className="size-4" />} tone="gold" />
         <Kpi label="Risks detected" value={String(analysis.discrepancies.length)} note="1 critical · 2 high severity" icon={<TriangleAlert className="size-4" />} tone="danger" />
         <Kpi label="Export readiness" value={`${analysis.risk.overall}`} note="Requires correction · human sign-off pending" icon={<Gauge className="size-4" />} tone="gold" />
@@ -809,7 +940,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
               <p className="text-[13px] font-semibold text-forest">Recent shipments</p>
               <p className="text-[10px] text-muted">Sample portfolio · values in document currency</p>
             </div>
-            <Link to="/app/shipment" className="text-[10.5px] font-medium text-emerald-deep hover:underline">Open demo workspace</Link>
+            <Link to="/app/shipments" className="text-[10.5px] font-medium text-emerald-deep hover:underline">Open registry</Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-left">
@@ -821,7 +952,7 @@ function Dashboard({ analysis, onAnalyse, onDownload, downloading }: { analysis:
                 </tr>
               </thead>
               <tbody>
-                {SHIPMENTS.map((shipment) => {
+                {records.map((shipment) => {
                   const isDemo = shipment.id === DEMO_SHIPMENT.id
                   return (
                     <tr key={shipment.id} className="border-b border-line/70 last:border-0 hover:bg-panel-2/60">
@@ -1574,6 +1705,9 @@ function IncentivesSection({ analysis }: { analysis: Analysis }) {
 /* ------------------------------------------------------------------ */
 
 function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }: { analysis: Analysis; onAnalyse: () => void; analysing: boolean; onDownload: () => void; downloading: boolean }) {
+  const { completedActions, toggleAction } = useDemoStore()
+  const actionCount = analysis.risk.actions.length
+  const doneCount = analysis.risk.actions.filter((action) => completedActions.includes(action.id)).length
   return (
     <>
       <PageHead
@@ -1644,15 +1778,34 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
               <p className="text-[13px] font-semibold text-forest">Corrective action plan</p>
-              <Badge tone="warn">{analysis.risk.actions.length} actions</Badge>
+              <Badge tone={doneCount === actionCount && actionCount > 0 ? 'good' : 'warn'}>{doneCount}/{actionCount} complete</Badge>
+            </div>
+            <div className="border-b border-line px-5 py-2.5">
+              <div className="flex items-center justify-between text-[9px] text-faint">
+                <span>Tick an action to sign it off · saved in this browser only</span>
+                <span>{Math.round((doneCount / Math.max(1, actionCount)) * 100)}%</span>
+              </div>
+              <Meter value={(doneCount / Math.max(1, actionCount)) * 100} tone={doneCount === actionCount && actionCount > 0 ? 'emerald' : 'gold'} className="mt-1.5" />
             </div>
             <ol className="divide-y divide-line">
               {analysis.risk.actions.map((action, index) => (
                 <li key={action.id} className="flex items-start gap-3 px-5 py-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full border border-line bg-panel-2 text-[9px] font-semibold text-muted">{String(index + 1).padStart(2, '0')}</span>
+                  <button
+                    onClick={() => toggleAction(action.id)}
+                    role="checkbox"
+                    aria-checked={completedActions.includes(action.id)}
+                    aria-label={`${completedActions.includes(action.id) ? 'Reopen' : 'Mark complete'}: ${action.title}`}
+                    className={`grid size-6 shrink-0 place-items-center rounded-full border text-[9px] font-semibold transition ${
+                      completedActions.includes(action.id)
+                        ? 'border-emerald-deep bg-emerald text-white'
+                        : 'border-line bg-panel-2 text-muted hover:border-emerald/50'
+                    }`}
+                  >
+                    {completedActions.includes(action.id) ? <Check className="size-3" /> : String(index + 1).padStart(2, '0')}
+                  </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="text-[11.5px] font-semibold text-forest">{action.title}</p>
+                      <p className={`text-[11.5px] font-semibold ${completedActions.includes(action.id) ? 'text-muted line-through' : 'text-forest'}`}>{action.title}</p>
                       <Badge tone={severityTone(action.severity)}>{action.severity}</Badge>
                     </div>
                     <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{action.detail}</p>
@@ -1691,6 +1844,7 @@ function RiskSection({ analysis, onAnalyse, analysing, onDownload, downloading }
 /* ------------------------------------------------------------------ */
 
 function ReportSection({ analysis, onDownload, downloading }: { analysis: Analysis; onDownload: () => void; downloading: boolean }) {
+  const { preferences } = useDemoStore()
   return (
     <>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4 no-print">
@@ -1785,17 +1939,19 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
               ))}
             </ul>
           </div>
-          <div>
-            <h3 className="caps text-[8px] text-emerald-deep">5 · Incentive screening</h3>
-            <ul className="mt-2 space-y-1.5">
-              {analysis.incentives.map((item) => (
-                <li key={item.id} className="text-[8.5px] leading-relaxed text-muted">
-                  <span className="font-semibold text-forest">{item.name}</span> · {item.applicability.replace(/_/g, ' ')}
-                  {item.calculation && <> · indicative {inr(item.calculation.amountInr)} (not sanctioned)</>}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {preferences.includeIncentives && (
+            <div>
+              <h3 className="caps text-[8px] text-emerald-deep">5 · Incentive screening</h3>
+              <ul className="mt-2 space-y-1.5">
+                {analysis.incentives.map((item) => (
+                  <li key={item.id} className="text-[8.5px] leading-relaxed text-muted">
+                    <span className="font-semibold text-forest">{item.name}</span> · {item.applicability.replace(/_/g, ' ')}
+                    {item.calculation && <> · indicative {inr(item.calculation.amountInr)} (not sanctioned)</>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
 
         <section className="mt-5">
@@ -1815,6 +1971,7 @@ function ReportSection({ analysis, onDownload, downloading }: { analysis: Analys
             or incentive approval. Human verification status: documentation lead PENDING · customs broker PENDING.
             Sources: DGFT, CBIC, EU Access2Markets, EUR-Lex, ECHA (verify current texts).
           </p>
+          <p className="mt-1 text-[8px] text-faint">{preferences.reportFooter}</p>
           <p className="mt-1 text-[8px] text-faint">Team IMPACTMINDS · Kayalvizhi J, Harini S, Yashaswini M, Aarthi L.</p>
         </footer>
       </article>
@@ -1833,15 +1990,17 @@ function NotFound() {
 export function App() {
   return (
     <ToastProvider>
-      <BrowserRouter>
+      <DemoStoreProvider>
+        <BrowserRouter>
         <ScrollTop />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/app" element={<Workspace />} />
           <Route path="/app/:section" element={<Workspace />} />
           <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+          </Routes>
+        </BrowserRouter>
+      </DemoStoreProvider>
     </ToastProvider>
   )
 }

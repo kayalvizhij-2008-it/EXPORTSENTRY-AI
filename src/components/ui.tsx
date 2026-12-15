@@ -11,6 +11,7 @@ import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
+  type SelectHTMLAttributes,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, type LinkProps } from 'react-router'
@@ -89,6 +90,26 @@ export function ButtonLink({
     <Link to={to} className={buttonStyles(variant, size, className)} {...rest}>
       {children}
     </Link>
+  )
+}
+
+export function ButtonAnchor({
+  href,
+  variant = 'primary',
+  size = 'md',
+  className,
+  children,
+}: {
+  href: string
+  variant?: Variant
+  size?: Size
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <a href={href} className={buttonStyles(variant, size, className)}>
+      {children}
+    </a>
   )
 }
 
@@ -296,30 +317,26 @@ export function Modal({
     }
   }, [open, onClose])
 
-  if (typeof document === 'undefined') return null
+  if (typeof document === 'undefined' || !open) return null
 
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-6">
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            aria-label="Close dialog"
-            onClick={onClose}
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            initial={{ opacity: 0, y: 28, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.99 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className={cx('relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-panel border border-line-2 bg-panel shadow-2xl sm:rounded-panel', width)}
-          >
+    <div className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-6">
+      <motion.button
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        aria-label="Close dialog"
+        onClick={onClose}
+      />
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        initial={{ opacity: 0, y: 28, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className={cx('relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-panel border border-line-2 bg-panel shadow-2xl sm:rounded-panel', width)}
+      >
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-panel/95 px-5 py-4 backdrop-blur sm:px-6">
               <div>
                 <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-cream">{title}</h2>
@@ -329,11 +346,9 @@ export function Modal({
                 <X className="size-4" />
               </button>
             </div>
-            <div className="px-5 py-5 sm:px-6">{children}</div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>,
+        <div className="px-5 py-5 sm:px-6">{children}</div>
+      </motion.div>
+    </div>,
     document.body,
   )
 }
@@ -424,6 +439,60 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
       )}
       {...rest}
     />
+  )
+}
+
+export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      className={cx(
+        'h-9 rounded-control border border-line bg-white px-2.5 text-[12px] text-ink transition hover:border-line-2 focus:border-emerald/50 focus:outline-none focus:ring-2 focus:ring-emerald/10',
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </select>
+  )
+}
+
+/** Accessible on/off switch used by the settings forms. */
+export function Switch({
+  checked,
+  onChange,
+  label,
+  description,
+}: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  label: string
+  description?: string
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-control border border-line bg-white px-3.5 py-3">
+      <div className="min-w-0">
+        <p className="text-[12px] font-medium text-forest">{label}</p>
+        {description && <p className="mt-0.5 text-[10.5px] leading-snug text-muted">{description}</p>}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={cx(
+          'relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition',
+          checked ? 'border-emerald-deep bg-emerald' : 'border-line-2 bg-line',
+        )}
+      >
+        <span
+          className={cx(
+            'absolute top-0.5 size-3.5 rounded-full bg-white shadow-sm transition-all',
+            checked ? 'left-[18px]' : 'left-0.5',
+          )}
+        />
+      </button>
+    </div>
   )
 }
 
